@@ -112,7 +112,7 @@
       border-radius: 10px;
       gap: 4px;
       flex: 1;
-      max-width: 460px;
+      max-width: 440px;
       min-width: 240px;
     }
     .nav-switch-btn {
@@ -180,6 +180,92 @@
       cursor: pointer;
       flex-shrink: 0;
     }
+
+    /* 用户登录 / 注册 / 找回密码弹窗 */
+    .auth-user-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    body.dark .auth-user-badge { color: #34d399; }
+    .auth-modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-btn);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+    .auth-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--nav-pill-bg);
+      padding: 4px;
+      border-radius: 10px;
+      margin: 14px 0 16px;
+    }
+    .auth-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: var(--bg-card);
+      color: var(--text-btn);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .auth-field { margin-bottom: 12px; }
+    .auth-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .auth-field input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-btn);
+      border-radius: 8px;
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+    .auth-field input:focus { border-color: #2563eb; }
+    .auth-code-row { display: flex; gap: 8px; }
+    .auth-code-row input { flex: 1; }
+    .auth-submit-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .auth-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* FAQ 手风琴弹窗样式 */
     .faq-modal-card {
@@ -266,12 +352,11 @@
     }
     .faq-acc-a {
       display: none;
-      padding: 0 15px 14px;
+      padding: 10px 15px 14px;
       font-size: 13.5px;
       color: var(--text-sub);
       line-height: 1.65;
       border-top: 1px dashed var(--border-light);
-      padding-top: 10px;
       white-space: pre-line;
     }
     .faq-acc-item.open .faq-acc-a { display: block; }
@@ -748,9 +833,78 @@
     </div>
     <div class="global-actions">
       <button class="nav-pill-btn" onclick="openFaqModal()">❓ FAQ</button>
+      <button class="nav-pill-btn" id="authOpenBtn" onclick="openAuthModal('login')">👤 登录 / 注册</button>
+      <span class="auth-user-badge" id="authUserBadge" style="display:none;"></span>
+      <button class="btn-ghost" id="authLogoutBtn" style="display:none;" onclick="logoutUser()">注销</button>
       <button class="btn-ghost admin-only" onclick="lockAdminMode()">退出后台</button>
       <a class="home-link-btn" href="/">← 返回软件茶谈</a>
       <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="切换浅色/深色模式">🌙</button>
+    </div>
+  </div>
+
+  <!-- 👤 注册 / 登录 / 找回密码弹窗 -->
+  <div class="modal-mask" id="authModal" onclick="if(event.target===this) closeAuthModal()">
+    <div class="auth-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:17px;">rjct.top 账户中心</h3>
+        <button class="faq-close-btn" onclick="closeAuthModal()" title="关闭">✕</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">登录</button>
+        <button type="button" class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">注册</button>
+        <button type="button" class="auth-tab" id="tab-forgot" onclick="switchAuthTab('forgot')">找回密码</button>
+      </div>
+
+      <!-- 登录 -->
+      <div id="form-login">
+        <div class="auth-field">
+          <label>邮箱</label>
+          <input type="email" id="loginEmail" placeholder="name@example.com" />
+        </div>
+        <div class="auth-field">
+          <label>密码</label>
+          <input type="password" id="loginPwd" placeholder="输入登录密码" onkeydown="if(event.key==='Enter') submitLogin()" />
+        </div>
+        <button type="button" class="auth-submit-btn" id="btnSubmitLogin" onclick="submitLogin()">立即登录</button>
+      </div>
+
+      <!-- 注册 -->
+      <div id="form-register" style="display:none;">
+        <div class="auth-field">
+          <label>邮箱</label>
+          <input type="email" id="regEmail" placeholder="name@example.com" />
+        </div>
+        <div class="auth-field">
+          <label>设置密码（至少 6 位）</label>
+          <input type="password" id="regPwd" placeholder="请输入密码" />
+        </div>
+        <div class="auth-field">
+          <label>确认密码</label>
+          <input type="password" id="regPwd2" placeholder="再次输入密码" onkeydown="if(event.key==='Enter') submitRegister()" />
+        </div>
+        <button type="button" class="auth-submit-btn" id="btnSubmitReg" onclick="submitRegister()">创建账号</button>
+      </div>
+
+      <!-- 找回密码 -->
+      <div id="form-forgot" style="display:none;">
+        <div class="auth-field">
+          <label>注册邮箱</label>
+          <div class="auth-code-row">
+            <input type="email" id="forgotEmail" placeholder="输入注册时使用的邮箱" />
+            <button type="button" class="btn-ghost" id="sendCodeBtn" onclick="sendResetCode()">发验证码</button>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label>邮箱验证码</label>
+          <input type="text" id="resetCode" placeholder="输入收到的 6 位验证码" maxlength="6" />
+        </div>
+        <div class="auth-field">
+          <label>新密码（至少 6 位）</label>
+          <input type="password" id="newResetPwd" placeholder="输入新密码" onkeydown="if(event.key==='Enter') submitResetPwd()" />
+        </div>
+        <button type="button" class="auth-submit-btn" id="btnSubmitReset" onclick="submitResetPwd()">确认重置密码</button>
+      </div>
     </div>
   </div>
 
@@ -876,7 +1030,6 @@
               <textarea id="cfgWxDesc" rows="2"></textarea>
             </div>
 
-            <!-- ❓ FAQ 手风琴条目管理 -->
             <div class="upload-card">
               <div class="upload-card-head">
                 <span class="upload-card-title">❓ FAQ 常见问题管理（点击顶栏「❓ FAQ」按钮弹出手风琴）</span>
@@ -934,7 +1087,6 @@
             <button class="btn-green" style="width:100%;" onclick="saveSiteConfig()">💾 保存全部文案、FAQ 与上传的图片</button>
           </div>
 
-          <!-- 📝 博客文章发布与编辑面板（支持封面图 + 多个网盘链接） -->
           <div class="config-panel" id="postAdminPanel">
             <h4>📝 博客文章发布与编辑（支持本地封面/插图 + 多个网盘下载链接）</h4>
             <div class="row">
@@ -1135,7 +1287,7 @@
       t.innerText = msg;
       t.style.display = 'block';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 1900);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2200);
     }
 
     function copyText(text, successMsg) {
@@ -1157,6 +1309,212 @@
       try { tip(document.execCommand('copy') ? successMsg : '复制失败，请手动复制'); } catch (e) { tip('复制失败，请手动复制'); }
       document.body.removeChild(ta);
     }
+
+    /* ================= 👤 用户注册 / 登录 / 注销 / 找回密码 ================= */
+    const AUTH_TOKEN_KEY = 'rjct_auth_token';
+    const AUTH_USER_KEY = 'rjct_auth_user';
+    let codeCountdownTimer = null;
+
+    function getAuthToken() {
+      try { return localStorage.getItem(AUTH_TOKEN_KEY) || ''; } catch (e) { return ''; }
+    }
+
+    function setAuthSession(token, user) {
+      try {
+        if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
+        else localStorage.removeItem(AUTH_TOKEN_KEY);
+        if (user) localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+        else localStorage.removeItem(AUTH_USER_KEY);
+      } catch (e) {}
+      syncAuthUI();
+    }
+
+    function syncAuthUI() {
+      const token = getAuthToken();
+      let user = null;
+      try { user = JSON.parse(localStorage.getItem(AUTH_USER_KEY) || 'null'); } catch (e) {}
+      const openBtn = document.getElementById('authOpenBtn');
+      const badge = document.getElementById('authUserBadge');
+      const logoutBtn = document.getElementById('authLogoutBtn');
+      if (token && user && user.email) {
+        if (openBtn) openBtn.style.display = 'none';
+        if (badge) {
+          badge.style.display = 'inline-flex';
+          badge.textContent = `👤 ${user.email}`;
+          badge.title = user.email;
+        }
+        if (logoutBtn) logoutBtn.style.display = 'inline-flex';
+      } else {
+        if (openBtn) openBtn.style.display = 'inline-flex';
+        if (badge) badge.style.display = 'none';
+        if (logoutBtn) logoutBtn.style.display = 'none';
+      }
+    }
+
+    function openAuthModal(tab = 'login') {
+      switchAuthTab(tab);
+      const m = document.getElementById('authModal');
+      if (m) { m.classList.add('show'); m.style.display = 'flex'; }
+    }
+
+    function closeAuthModal() {
+      const m = document.getElementById('authModal');
+      if (m) { m.classList.remove('show'); m.style.display = 'none'; }
+    }
+
+    function switchAuthTab(tab) {
+      ['login', 'register', 'forgot'].forEach(t => {
+        document.getElementById(`tab-${t}`)?.classList.toggle('active', t === tab);
+        const f = document.getElementById(`form-${t}`);
+        if (f) f.style.display = t === tab ? 'block' : 'none';
+      });
+    }
+
+    async function verifyAuthSession() {
+      const token = getAuthToken();
+      if (!token) return;
+      try {
+        const res = await fetch('/api/auth/me', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.user) setAuthSession(token, data.user);
+        } else if (res.status === 401) {
+          setAuthSession('', null);
+        }
+      } catch (e) {}
+    }
+
+    async function submitRegister() {
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPwd').value;
+      const password2 = document.getElementById('regPwd2').value;
+      if (!email || !email.includes('@')) return tip('请输入正确的邮箱地址');
+      if (password.length < 6) return tip('密码长度至少需要 6 位');
+      if (password !== password2) return tip('两次输入的密码不一致');
+      const btn = document.getElementById('btnSubmitReg');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return tip(data.error || '注册失败');
+        setAuthSession(data.token, data.user);
+        closeAuthModal();
+        tip('注册成功，已自动登录');
+      } catch (e) {
+        tip('网络异常，请稍后重试');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function submitLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPwd').value;
+      if (!email || !password) return tip('请输入邮箱和密码');
+      const btn = document.getElementById('btnSubmitLogin');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return tip(data.error || '登录失败');
+        setAuthSession(data.token, data.user);
+        closeAuthModal();
+        tip('登录成功');
+      } catch (e) {
+        tip('网络异常，请稍后重试');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function logoutUser() {
+      const token = getAuthToken();
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+      } catch (e) {}
+      setAuthSession('', null);
+      tip('已安全注销登录');
+    }
+
+    async function sendResetCode() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      if (!email || !email.includes('@')) return tip('请先填写有效的注册邮箱');
+      const btn = document.getElementById('sendCodeBtn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/forgot', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          btn.disabled = false;
+          return tip(data.error || '发送失败');
+        }
+        tip(data.message || '验证码已发送，请查收邮箱');
+        let sec = 60;
+        clearInterval(codeCountdownTimer);
+        btn.textContent = `${sec}s`;
+        codeCountdownTimer = setInterval(() => {
+          sec--;
+          if (sec <= 0) {
+            clearInterval(codeCountdownTimer);
+            btn.disabled = false;
+            btn.textContent = '发验证码';
+          } else {
+            btn.textContent = `${sec}s`;
+          }
+        }, 1000);
+      } catch (e) {
+        btn.disabled = false;
+        tip('网络异常，发送失败');
+      }
+    }
+
+    async function submitResetPwd() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      const code = document.getElementById('resetCode').value.trim();
+      const newPassword = document.getElementById('newResetPwd').value;
+      if (!email || !code) return tip('请填写邮箱和验证码');
+      if (newPassword.length < 6) return tip('新密码长度至少需要 6 位');
+      const btn = document.getElementById('btnSubmitReset');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/reset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, code, newPassword })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return tip(data.error || '重置失败');
+        switchAuthTab('login');
+        document.getElementById('loginEmail').value = email;
+        document.getElementById('resetCode').value = '';
+        document.getElementById('newResetPwd').value = '';
+        tip('密码重置成功，请使用新密码登录');
+      } catch (e) {
+        tip('网络异常，请稍后重试');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    syncAuthUI();
+    verifyAuthSession();
 
     const defaultFaqItems = [
       {
@@ -1197,7 +1555,6 @@
         .replace(/>/g, '&gt;');
     }
 
-    /* ❓ FAQ 手风琴渲染与后台编辑 */
     function renderFaqModalList() {
       const box = document.getElementById('faqAccordionList');
       if (!box) return;
@@ -1497,7 +1854,6 @@
       }
     }
 
-    /* 📝 博客文章发布与编辑管理（支持多条网盘链接） */
     let blogPosts = [];
     let editingPostId = null;
     let currentPostImgUrl = '';
