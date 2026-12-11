@@ -386,6 +386,23 @@
       border: 1px solid var(--border-btn); background: var(--bg-btn);
       color: var(--text-main); border-radius: 6px; font-size: 14px;
     }
+    .pan-link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .pan-link-row input {
+      flex: 1;
+      min-width: 110px;
+      padding: 7px 9px;
+      border: 1px solid var(--border-btn);
+      background: var(--bg-btn);
+      color: var(--text-main);
+      border-radius: 6px;
+      font-size: 13px;
+    }
     .btn-blue { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
     .btn-green { background: #10b981; color: #fff; border: none; padding: 9px 16px; border-radius: 6px; cursor: pointer; font-size: 13.5px; font-weight: 600; }
     .btn-red { background: #ef4444; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; }
@@ -751,9 +768,9 @@
             <button class="btn-green" style="width:100%;" onclick="saveSiteConfig()">💾 保存全部文案与上传的图片</button>
           </div>
 
-          <!-- 📝 博客文章发布与编辑面板（支持封面图 + 网盘链接 + 提取码） -->
+          <!-- 📝 博客文章发布与编辑面板（支持封面图 + 多个网盘链接） -->
           <div class="config-panel" id="postAdminPanel">
-            <h4>📝 博客文章发布与编辑（支持本地封面/插图 + 网盘下载链接）</h4>
+            <h4>📝 博客文章发布与编辑（支持本地封面/插图 + 多个网盘下载链接）</h4>
             <div class="row">
               <input type="text" id="postTitleInput" placeholder="文章标题（必填）" />
               <select id="postCatInput">
@@ -782,10 +799,14 @@
               <div class="upload-preview" id="preview-postImg">暂无文章图片（上传后会显示在首页列表缩略图和文章详情顶部）</div>
             </div>
 
-            <div class="row">
-              <input type="text" id="postPanNameInput" placeholder="网盘名称（如：夸克网盘 / 百度网盘 / 蓝奏云）" />
-              <input type="text" id="postPanUrlInput" placeholder="网盘下载链接（https://...，留空则不显示下载框）" />
-              <input type="text" id="postPanCodeInput" placeholder="提取码 / 密码（可选）" />
+            <div class="upload-card">
+              <div class="upload-card-head">
+                <span class="upload-card-title">📦 网盘 / 下载链接列表（可添加多条不同网盘）</span>
+                <div class="upload-actions">
+                  <button type="button" class="upload-pick-btn" onclick="addPanLinkRow()">+ 增加网盘链接</button>
+                </div>
+              </div>
+              <div id="panLinksEditor"></div>
             </div>
 
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
@@ -1199,10 +1220,41 @@
       }
     }
 
-    /* 📝 博客文章发布与编辑管理（含图片与网盘链接） */
+    /* 📝 博客文章发布与编辑管理（支持多条网盘链接） */
     let blogPosts = [];
     let editingPostId = null;
     let currentPostImgUrl = '';
+    let currentPanLinks = [{ name: '', url: '', code: '' }];
+
+    function renderPanLinksEditor() {
+      const box = document.getElementById('panLinksEditor');
+      if (!box) return;
+      if (!currentPanLinks.length) {
+        currentPanLinks = [{ name: '', url: '', code: '' }];
+      }
+      box.innerHTML = currentPanLinks.map((lk, idx) => `
+        <div class="pan-link-row">
+          <input type="text" value="${escAttr(lk.name)}" oninput="currentPanLinks[${idx}].name=this.value" placeholder="网盘名称（如：夸克网盘 / 百度网盘）" />
+          <input type="text" value="${escAttr(lk.url)}" oninput="currentPanLinks[${idx}].url=this.value" placeholder="下载链接（https://...）" />
+          <input type="text" value="${escAttr(lk.code)}" oninput="currentPanLinks[${idx}].code=this.value" placeholder="提取码（可选）" style="max-width:130px;" />
+          <button type="button" class="btn-red" onclick="removePanLinkRow(${idx})" title="删除此链接">删除</button>
+        </div>
+      `).join('');
+    }
+
+    function addPanLinkRow() {
+      currentPanLinks.push({ name: '', url: '', code: '' });
+      renderPanLinksEditor();
+    }
+
+    function removePanLinkRow(idx) {
+      if (currentPanLinks.length <= 1) {
+        currentPanLinks = [{ name: '', url: '', code: '' }];
+      } else {
+        currentPanLinks.splice(idx, 1);
+      }
+      renderPanLinksEditor();
+    }
 
     async function handlePostImageUpload(inputEl) {
       const file = inputEl.files && inputEl.files[0];
@@ -1238,6 +1290,7 @@
       if (dateEl && !dateEl.value) {
         dateEl.value = new Date().toISOString().slice(0, 10);
       }
+      renderPanLinksEditor();
       try {
         const res = await fetch('/api/posts', { cache: 'no-store' });
         if (res.ok) {
@@ -1251,16 +1304,15 @@
     function resetPostForm() {
       editingPostId = null;
       currentPostImgUrl = '';
+      currentPanLinks = [{ name: '', url: '', code: '' }];
       document.getElementById('postTitleInput').value = '';
       document.getElementById('postCatInput').value = '玩机教程';
       document.getElementById('postDateInput').value = new Date().toISOString().slice(0, 10);
       document.getElementById('postDescInput').value = '';
       document.getElementById('postContentInput').value = '';
-      document.getElementById('postPanNameInput').value = '';
-      document.getElementById('postPanUrlInput').value = '';
-      document.getElementById('postPanCodeInput').value = '';
       document.getElementById('postSaveBtn').textContent = '+ 发布 / 更新文章';
       renderAdminPreviewBox('preview-postImg', '', '暂无文章图片（上传后会显示在首页列表缩略图和文章详情顶部）');
+      renderPanLinksEditor();
     }
 
     function editPostItem(id) {
@@ -1268,16 +1320,21 @@
       if (!target) return;
       editingPostId = target.id;
       currentPostImgUrl = target.imgUrl || '';
+      if (Array.isArray(target.panLinks) && target.panLinks.length) {
+        currentPanLinks = target.panLinks.map(lk => ({ name: lk.name || '', url: lk.url || '', code: lk.code || '' }));
+      } else if (target.panUrl) {
+        currentPanLinks = [{ name: target.panName || '', url: target.panUrl || '', code: target.panCode || '' }];
+      } else {
+        currentPanLinks = [{ name: '', url: '', code: '' }];
+      }
       document.getElementById('postTitleInput').value = target.title || '';
       document.getElementById('postCatInput').value = target.cat || '玩机教程';
       document.getElementById('postDateInput').value = target.date || new Date().toISOString().slice(0, 10);
       document.getElementById('postDescInput').value = target.desc || '';
       document.getElementById('postContentInput').value = target.content || '';
-      document.getElementById('postPanNameInput').value = target.panName || '';
-      document.getElementById('postPanUrlInput').value = target.panUrl || '';
-      document.getElementById('postPanCodeInput').value = target.panCode || '';
       document.getElementById('postSaveBtn').textContent = '✓ 保存修改到草稿';
       renderAdminPreviewBox('preview-postImg', currentPostImgUrl, '暂无文章图片（上传后会显示在首页列表缩略图和文章详情顶部）');
+      renderPanLinksEditor();
       document.getElementById('postTitleInput').focus();
     }
 
@@ -1294,9 +1351,9 @@
       const date = document.getElementById('postDateInput').value || new Date().toISOString().slice(0, 10);
       const desc = document.getElementById('postDescInput').value.trim();
       const content = formatContentHtml(document.getElementById('postContentInput').value);
-      const panName = document.getElementById('postPanNameInput').value.trim();
-      const panUrl = document.getElementById('postPanUrlInput').value.trim();
-      const panCode = document.getElementById('postPanCodeInput').value.trim();
+      const cleanLinks = currentPanLinks
+        .map(lk => ({ name: (lk.name || '').trim(), url: (lk.url || '').trim(), code: (lk.code || '').trim() }))
+        .filter(lk => lk.url);
 
       if (!title) return tip('请先填写文章标题');
 
@@ -1308,9 +1365,7 @@
         desc: desc || title,
         content: content || `<p>${escAttr(desc || title)}</p>`,
         imgUrl: currentPostImgUrl || '',
-        panName,
-        panUrl,
-        panCode
+        panLinks: cleanLinks
       };
 
       if (editingPostId !== null) {
@@ -1331,18 +1386,20 @@
         box.innerHTML = '<div style="font-size:12px;color:var(--text-sub);padding:8px 0;">暂无文章，填写上方表单即可发布</div>';
         return;
       }
-      box.innerHTML = blogPosts.map(p => `
+      box.innerHTML = blogPosts.map(p => {
+        const cnt = Array.isArray(p.panLinks) ? p.panLinks.length : (p.panUrl ? 1 : 0);
+        return `
         <div class="edit-item">
           <div style="flex:1;min-width:180px;">
             <b>[${escAttr(p.cat)}]</b> ${escAttr(p.title)}
             ${p.imgUrl ? '<span style="font-size:11px;color:#2563eb;margin-left:4px;">[有图]</span>' : ''}
-            ${p.panUrl ? '<span style="font-size:11px;color:#10b981;margin-left:4px;">[有网盘]</span>' : ''}
+            ${cnt ? `<span style="font-size:11px;color:#10b981;margin-left:4px;">[${cnt}个网盘]</span>` : ''}
             <span style="font-size:12px;color:var(--text-sub);margin-left:6px;">${escAttr(p.date)}</span>
           </div>
           <button type="button" class="btn-ghost" onclick="editPostItem(${p.id})">编辑</button>
           <button type="button" class="btn-red" onclick="deletePostItem(${p.id})">删除</button>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     async function savePostsCloud() {
@@ -1360,7 +1417,7 @@
           try { sessionStorage.setItem('appleToolsAdminPwd', password); } catch (e) {}
           renderAdminPosts();
           logAction('同步文章', `共 ${blogPosts.length} 篇`);
-          tip('文章（含图片与网盘链接）已同步到博客首页！');
+          tip('文章（含图片与多条网盘链接）已同步到博客首页！');
         } else {
           const err = await res.json().catch(() => ({}));
           tip(err.error || '保存文章失败');
@@ -1394,6 +1451,7 @@
         const pwdEl = document.getElementById('pwdInput');
         if (pwdEl && !pwdEl.value) pwdEl.value = getSavedAdminPwd();
         applySiteConfigToDom(siteConfig);
+        renderPanLinksEditor();
         renderAdminPosts();
         drawAdmin();
         renderStats();
