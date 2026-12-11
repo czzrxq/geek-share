@@ -231,13 +231,31 @@
     .wx-info { flex: 1; min-width: 220px; }
     .wx-info h2 { font-size: 16px; margin-bottom: 6px; color: #10b981; }
     .wx-info p { font-size: 13px; color: var(--text-sub); line-height: 1.6; }
+
+    /* 右侧图片容器：宽高自动随图片原比例伸缩 */
     .wx-qr {
-      width: 96px; height: 96px; max-width: 100%; border-radius: 10px;
-      background: #fff; padding: 4px; border: 1px solid #e5e7eb;
-      flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
-      transition: width 0.2s ease, height 0.2s ease;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      border-radius: 10px;
+      background: #fff;
+      padding: 4px;
+      border: 1px solid #e5e7eb;
+      flex-shrink: 0;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-    .wx-qr img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 6px; }
+    .wx-qr img {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 110px;
+      object-fit: contain;
+      display: block;
+      border-radius: 6px;
+    }
 
     .account-search-box { margin: 12px 0 16px; }
     .account-search-box input {
@@ -304,19 +322,65 @@
       margin: 12px 0;
     }
     .config-panel h4 { font-size: 14px; margin-bottom: 10px; color: #2563eb; }
-    .config-field { margin-bottom: 10px; }
-    .config-field label { display: block; font-size: 12px; color: var(--text-sub); margin-bottom: 4px; font-weight: 600; }
-    .config-field input, .config-field textarea {
+    .config-field { margin-bottom: 12px; }
+    .config-field label { display: block; font-size: 12px; color: var(--text-sub); margin-bottom: 5px; font-weight: 600; }
+    .config-field input[type="text"], .config-field textarea {
       width: 100%; padding: 8px 10px; border: 1px solid var(--border-btn);
       background: var(--bg-btn); color: var(--text-main); border-radius: 6px; font-size: 13px;
     }
-    .config-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .size-preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .size-preset-btn {
-      background: var(--bg-btn); color: var(--text-sub); border: 1px solid var(--border-btn);
-      padding: 4px 9px; border-radius: 6px; font-size: 11.5px; cursor: pointer;
+    .upload-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-btn);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
     }
-    .size-preset-btn:hover { border-color: #2563eb; color: #2563eb; }
+    .upload-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .upload-card-title { font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .upload-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .upload-pick-btn {
+      background: #2563eb; color: #fff; border: none; padding: 6px 12px;
+      border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .upload-clear-btn {
+      background: var(--bg-btn); color: #ef4444; border: 1px solid rgba(239,68,68,0.4);
+      padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    }
+    .upload-preview {
+      margin-top: 8px;
+      padding: 8px;
+      background: var(--bg-result);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .upload-preview img {
+      max-height: 76px;
+      width: auto;
+      border-radius: 6px;
+      border: 1px solid var(--border-btn);
+      background: #fff;
+    }
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .range-row input[type="range"] { flex: 1; accent-color: #2563eb; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     #adminBox .row input, #adminBox .row select, #adminBox .row textarea {
       flex: 1; min-width: 120px; padding: 8px 10px;
@@ -324,7 +388,7 @@
       color: var(--text-main); border-radius: 6px; font-size: 14px;
     }
     .btn-blue { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
-    .btn-green { background: #10b981; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .btn-green { background: #10b981; color: #fff; border: none; padding: 9px 16px; border-radius: 6px; cursor: pointer; font-size: 13.5px; font-weight: 600; }
     .btn-red { background: #ef4444; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; }
     .btn-ghost { background: var(--bg-btn); color: var(--text-main); border: 1px solid var(--border-btn); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; }
     .btn-ghost.danger { color: #ef4444; border-color: rgba(239,68,68,0.4); }
@@ -420,17 +484,37 @@
     .action-btn.copy-btn { background: rgba(150, 150, 150, 0.12); }
     .empty-state { text-align: center; padding: 40px 0; color: var(--text-sub); font-size: 14px; }
 
+    /* 换区助手弹窗：图片自动按原比例自适应 */
     .qr-modal, .modal-mask {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68);
       display: none; align-items: center; justify-content: center; z-index: 1500; padding: 20px;
     }
     .qr-modal.show, .modal-mask.show { display: flex !important; }
     .qr-card {
-      width: 100%; max-width: 300px; border-radius: 24px;
+      width: 100%; max-width: 360px; border-radius: 24px;
       padding: 24px 20px; text-align: center; background: var(--bg-card);
     }
-    .qr-img-box { width: 190px; height: 190px; border-radius: 14px; background: #fff; padding: 8px; margin: 12px auto 16px; }
-    .qr-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .qr-img-box {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      border-radius: 14px;
+      background: #fff;
+      padding: 8px;
+      margin: 12px auto 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-img-box img {
+      width: auto;
+      height: auto;
+      max-width: 260px;
+      max-height: 280px;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
     .qr-actions { display: flex; gap: 10px; }
     .qr-actions button { flex: 1; padding: 10px 0; border-radius: 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .modal-box { position: relative; max-width: 480px; width: 100%; background: #fff; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
@@ -493,7 +577,6 @@
       .apple-quick-bar { grid-template-columns: 1fr; }
       .grid { grid-template-columns: 1fr; }
       .btn-group { grid-template-columns: repeat(2, 1fr); }
-      .config-grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -547,7 +630,7 @@
   <div class="modal-mask" id="guideModal" onclick="if(event.target===this) closeGuide()">
     <div class="modal-box">
       <button class="modal-close" onclick="closeGuide()" title="关闭">×</button>
-      <img id="guideModalImg" src="/1.jpeg" alt="App Store 登录教程" />
+      <img id="guideModalImg" src="" alt="App Store 登录教程" />
     </div>
   </div>
 
@@ -585,8 +668,8 @@
           <h2 id="wxTitleContent">📱 关注微信公众号：MacOS管家</h2>
           <p id="wxDescContent">微信扫一扫或长按识别右侧二维码关注，获取最新可用海外苹果 ID 通知、Mac 精品软件与实用教程，防失联必备！</p>
         </div>
-        <div class="wx-qr" id="wxQrBox">
-          <img id="wxQrImg" src="/wx.jpg" alt="二维码" />
+        <div class="wx-qr" id="wxQrBox" style="display:none;">
+          <img id="wxQrImg" src="" alt="公众号图片" />
         </div>
       </div>
 
@@ -609,7 +692,7 @@
           </div>
 
           <div class="config-panel">
-            <h4>📢 页面公告与右侧自定义图片（可任意调节大小）</h4>
+            <h4>📢 页面公告与本地图片上传设置（单张最大支持 10MB，自动按原比例缩放）</h4>
             <div class="config-field">
               <label>红色重要提醒内容（支持基础 HTML 如 &lt;b&gt;加粗&lt;/b&gt;）</label>
               <textarea id="cfgAlertHtml" rows="2"></textarea>
@@ -622,30 +705,55 @@
               <label>公众号简介文案</label>
               <textarea id="cfgWxDesc" rows="2"></textarea>
             </div>
-            <div class="config-grid-2">
-              <div class="config-field">
-                <label>右侧图片链接（填 /wx.jpg 或 /wx-banner.jpg，留空则隐藏）</label>
-                <input type="text" id="cfgWxQrUrl" placeholder="/wx.jpg" oninput="previewRightBox()" />
+
+            <!-- 1. 共享账号右侧图片 -->
+            <div class="upload-card">
+              <div class="upload-card-head">
+                <span class="upload-card-title">1️⃣ 共享账号卡片右侧图片（自动适应宽/横幅/方形比例）</span>
+                <div class="upload-actions">
+                  <input type="file" id="fileWxQr" accept="image/*" style="display:none;" onchange="handleLocalImageUpload(this, 'wxQrUrl')" />
+                  <button type="button" class="upload-pick-btn" onclick="document.getElementById('fileWxQr').click()">📁 选择本地图片上传</button>
+                  <button type="button" class="upload-clear-btn" onclick="clearConfigImage('wxQrUrl')">清空隐藏</button>
+                </div>
               </div>
-              <div class="config-field">
-                <label>复制账号后弹出的教程图片链接（填 /1.jpeg）</label>
-                <input type="text" id="cfgGuideImgUrl" placeholder="/1.jpeg" />
+              <div class="range-row">
+                <span>缩放大小（最大高度）：<b id="wxQrHeightLabel">110</b>px</span>
+                <input type="range" id="cfgWxQrMaxHeight" min="48" max="360" value="110" oninput="updateScalePreview('wxQr')" />
               </div>
+              <div class="upload-preview" id="preview-wxQrUrl">暂无图片（选择本地图片后自动按原比例显示）</div>
             </div>
-            <div class="config-field">
-              <label>右侧图片显示尺寸（宽 × 高，单位 px，可随意调大调小）</label>
-              <div class="config-grid-2">
-                <input type="number" id="cfgWxQrWidth" min="40" max="600" placeholder="宽度 px（如 96 或 280）" oninput="previewRightBox()" />
-                <input type="number" id="cfgWxQrHeight" min="40" max="600" placeholder="高度 px（如 96 或 110）" oninput="previewRightBox()" />
+
+            <!-- 2. 换区助手扫码直达图片 -->
+            <div class="upload-card">
+              <div class="upload-card-head">
+                <span class="upload-card-title">2️⃣ 换区助手「💬 关注公众号：MacOS管家（扫码直达）」弹窗图片</span>
+                <div class="upload-actions">
+                  <input type="file" id="fileRegionQr" accept="image/*" style="display:none;" onchange="handleLocalImageUpload(this, 'regionQrUrl')" />
+                  <button type="button" class="upload-pick-btn" onclick="document.getElementById('fileRegionQr').click()">📁 选择本地图片上传</button>
+                  <button type="button" class="upload-clear-btn" onclick="clearConfigImage('regionQrUrl')">清空</button>
+                </div>
               </div>
-              <div class="size-preset-row">
-                <button type="button" class="size-preset-btn" onclick="setRightSize(96, 96)">小正方形 96×96</button>
-                <button type="button" class="size-preset-btn" onclick="setRightSize(140, 140)">大正方形 140×140</button>
-                <button type="button" class="size-preset-btn" onclick="setRightSize(260, 96)">横幅卡片 260×96</button>
-                <button type="button" class="size-preset-btn" onclick="setRightSize(340, 120)">大横幅 340×120</button>
+              <div class="range-row">
+                <span>弹窗图片大小（最大宽度）：<b id="regionQrWidthLabel">260</b>px</span>
+                <input type="range" id="cfgRegionQrMaxWidth" min="120" max="420" value="260" oninput="updateScalePreview('regionQr')" />
               </div>
+              <div class="upload-preview" id="preview-regionQrUrl">暂无图片（上传后点击“扫码直达”自动按原比例完整展示）</div>
             </div>
-            <button class="btn-green" onclick="saveSiteConfig()">💾 保存页面文案与图片尺寸</button>
+
+            <!-- 3. 游客复制账号弹窗教程图片 -->
+            <div class="upload-card">
+              <div class="upload-card-head">
+                <span class="upload-card-title">3️⃣ 游客点击“复制账号”后弹出的教程图片</span>
+                <div class="upload-actions">
+                  <input type="file" id="fileGuideImg" accept="image/*" style="display:none;" onchange="handleLocalImageUpload(this, 'guideImgUrl')" />
+                  <button type="button" class="upload-pick-btn" onclick="document.getElementById('fileGuideImg').click()">📁 选择本地图片上传</button>
+                  <button type="button" class="upload-clear-btn" onclick="clearConfigImage('guideImgUrl')">清空不弹窗</button>
+                </div>
+              </div>
+              <div class="upload-preview" id="preview-guideImgUrl">暂无教程图片</div>
+            </div>
+
+            <button class="btn-green" style="width:100%;" onclick="saveSiteConfig()">💾 保存全部文案与上传的图片</button>
           </div>
 
           <div class="row">
@@ -720,9 +828,10 @@
       <div class="qr-card glass-effect">
         <h3>MacOS管家</h3>
         <p>微信扫码或长按识别二维码关注<br>获取更多苹果玩机与实用工具</p>
-        <div class="qr-img-box">
-          <img id="qrModalImg" src="/wx.jpg" alt="二维码">
+        <div class="qr-img-box" id="regionQrBox" style="display:none;">
+          <img id="qrModalImg" src="" alt="公众号图片">
         </div>
+        <p id="regionQrEmptyTip" style="font-size:12px;color:var(--text-sub);margin:14px 0;display:none;">微信搜索公众号【MacOS管家】即可关注</p>
         <div class="qr-actions">
           <button class="action-btn copy-btn glass-effect" onclick="copyWechat()">复制公众号名</button>
           <button class="action-btn switch-btn glass-effect" onclick="document.getElementById('qrModal').classList.remove('show')">关闭</button>
@@ -826,10 +935,11 @@
       alertHtml: '🔴 <b>重要提醒：</b>使用共享账号必须从 <b>App Store（应用商店）</b> 登录，千万不要在手机【设置 / iCloud】中登录，否则可能导致锁机或隐私泄露！',
       wxTitle: '📱 关注微信公众号：MacOS管家',
       wxDesc: '微信扫一扫或长按识别右侧二维码关注，获取最新可用海外苹果 ID 通知、Mac 精品软件与实用教程，防失联必备！',
-      wxQrUrl: '/wx.jpg',
-      wxQrWidth: 96,
-      wxQrHeight: 96,
-      guideImgUrl: '/1.jpeg'
+      wxQrUrl: '',
+      wxQrMaxHeight: 110,
+      regionQrUrl: '',
+      regionQrMaxWidth: 260,
+      guideImgUrl: ''
     };
 
     function escAttr(str) {
@@ -840,36 +950,103 @@
         .replace(/>/g, '&gt;');
     }
 
-    function renderRightBox(url, w, h) {
-      const qrBox = document.getElementById('wxQrBox');
-      const qrImg = document.getElementById('wxQrImg');
-      if (!qrBox || !qrImg) return;
-      const cleanUrl = String(url || '').trim();
-      const widthPx = Math.min(Math.max(Number(w) || 96, 40), 600);
-      const heightPx = Math.min(Math.max(Number(h) || 96, 40), 600);
-      if (cleanUrl) {
-        qrBox.style.display = 'flex';
-        qrBox.style.width = widthPx + 'px';
-        qrBox.style.height = heightPx + 'px';
-        qrImg.src = cleanUrl;
-      } else {
-        qrBox.style.display = 'none';
+    function compressImageToDataUrl(file, maxSide = 2200, quality = 0.92) {
+      return new Promise((resolve, reject) => {
+        if (file.size > 10 * 1024 * 1024) {
+          return reject(new Error('单张图片不能超过 10MB'));
+        }
+        const isPng = file.type === 'image/png';
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('读取文件失败'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('图片格式不支持'));
+          img.onload = () => {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!isPng) {
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = isPng
+              ? canvas.toDataURL('image/png')
+              : canvas.toDataURL('image/jpeg', quality);
+            resolve({
+              dataUrl,
+              width: img.naturalWidth,
+              height: img.naturalHeight,
+              sizeMB: (file.size / (1024 * 1024)).toFixed(2)
+            });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleLocalImageUpload(inputEl, targetKey) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      try {
+        tip('正在处理图片，请稍候...');
+        const maxSide = targetKey === 'guideImgUrl' ? 2400 : 1800;
+        const res = await compressImageToDataUrl(file, maxSide, 0.92);
+        siteConfig[targetKey] = res.dataUrl;
+        applySiteConfigToDom(siteConfig);
+        tip(`已加载图片（${res.sizeMB}MB · ${res.width}×${res.height}），请点下方保存按钮！`);
+      } catch (err) {
+        tip(err.message || '图片处理失败');
+      } finally {
+        inputEl.value = '';
       }
     }
 
-    function previewRightBox() {
-      const u = document.getElementById('cfgWxQrUrl')?.value;
-      const w = document.getElementById('cfgWxQrWidth')?.value;
-      const h = document.getElementById('cfgWxQrHeight')?.value;
-      renderRightBox(u, w, h);
+    function clearConfigImage(targetKey) {
+      siteConfig[targetKey] = '';
+      applySiteConfigToDom(siteConfig);
+      tip('已清空该图片，点下方保存后全网生效');
     }
 
-    function setRightSize(w, h) {
-      const wEl = document.getElementById('cfgWxQrWidth');
-      const hEl = document.getElementById('cfgWxQrHeight');
-      if (wEl) wEl.value = w;
-      if (hEl) hEl.value = h;
-      previewRightBox();
+    function updateScalePreview(kind) {
+      if (kind === 'wxQr') {
+        const val = Number(document.getElementById('cfgWxQrMaxHeight')?.value) || 110;
+        siteConfig.wxQrMaxHeight = val;
+        const lbl = document.getElementById('wxQrHeightLabel');
+        if (lbl) lbl.textContent = val;
+        const img = document.getElementById('wxQrImg');
+        if (img) img.style.maxHeight = val + 'px';
+      } else if (kind === 'regionQr') {
+        const val = Number(document.getElementById('cfgRegionQrMaxWidth')?.value) || 260;
+        siteConfig.regionQrMaxWidth = val;
+        const lbl = document.getElementById('regionQrWidthLabel');
+        if (lbl) lbl.textContent = val;
+        const img = document.getElementById('qrModalImg');
+        if (img) img.style.maxWidth = val + 'px';
+      }
+    }
+
+    function renderAdminPreviewBox(boxId, imgSrc, emptyText) {
+      const el = document.getElementById(boxId);
+      if (!el) return;
+      if (imgSrc && imgSrc.trim()) {
+        el.innerHTML = `<img src="${escAttr(imgSrc)}" alt="预览" /><span>已选择图片（尺寸自动按原比例自适应，记得点击下方“保存”按钮）</span>`;
+      } else {
+        el.textContent = emptyText;
+      }
     }
 
     function applySiteConfigToDom(cfg) {
@@ -877,31 +1054,63 @@
       const alertEl = document.getElementById('alertBoxContent');
       const titleEl = document.getElementById('wxTitleContent');
       const descEl = document.getElementById('wxDescContent');
+      const qrBox = document.getElementById('wxQrBox');
+      const qrImg = document.getElementById('wxQrImg');
+
+      const regionQrBox = document.getElementById('regionQrBox');
       const qrModalImg = document.getElementById('qrModalImg');
+      const regionQrEmptyTip = document.getElementById('regionQrEmptyTip');
       const guideImg = document.getElementById('guideModalImg');
 
       if (alertEl) alertEl.innerHTML = siteConfig.alertHtml;
       if (titleEl) titleEl.textContent = siteConfig.wxTitle;
       if (descEl) descEl.textContent = siteConfig.wxDesc;
 
-      renderRightBox(siteConfig.wxQrUrl, siteConfig.wxQrWidth, siteConfig.wxQrHeight);
-      if (qrModalImg && siteConfig.wxQrUrl) qrModalImg.src = siteConfig.wxQrUrl.trim();
-      if (guideImg && siteConfig.guideImgUrl) guideImg.src = siteConfig.guideImgUrl.trim();
+      if (qrBox && qrImg) {
+        if (siteConfig.wxQrUrl && siteConfig.wxQrUrl.trim()) {
+          qrBox.style.display = 'inline-flex';
+          qrImg.src = siteConfig.wxQrUrl.trim();
+          qrImg.style.maxHeight = (Number(siteConfig.wxQrMaxHeight) || 110) + 'px';
+        } else {
+          qrBox.style.display = 'none';
+        }
+      }
+
+      if (regionQrBox && qrModalImg) {
+        if (siteConfig.regionQrUrl && siteConfig.regionQrUrl.trim()) {
+          regionQrBox.style.display = 'inline-flex';
+          qrModalImg.src = siteConfig.regionQrUrl.trim();
+          qrModalImg.style.maxWidth = (Number(siteConfig.regionQrMaxWidth) || 260) + 'px';
+          if (regionQrEmptyTip) regionQrEmptyTip.style.display = 'none';
+        } else {
+          regionQrBox.style.display = 'none';
+          if (regionQrEmptyTip) regionQrEmptyTip.style.display = 'block';
+        }
+      }
+
+      if (guideImg) {
+        guideImg.src = siteConfig.guideImgUrl ? siteConfig.guideImgUrl.trim() : '';
+      }
 
       const fAlert = document.getElementById('cfgAlertHtml');
       const fTitle = document.getElementById('cfgWxTitle');
       const fDesc = document.getElementById('cfgWxDesc');
-      const fQr = document.getElementById('cfgWxQrUrl');
-      const fW = document.getElementById('cfgWxQrWidth');
-      const fH = document.getElementById('cfgWxQrHeight');
-      const fGuide = document.getElementById('cfgGuideImgUrl');
+      const fWxH = document.getElementById('cfgWxQrMaxHeight');
+      const fWxHLbl = document.getElementById('wxQrHeightLabel');
+      const fRegW = document.getElementById('cfgRegionQrMaxWidth');
+      const fRegWLbl = document.getElementById('regionQrWidthLabel');
+
       if (fAlert) fAlert.value = siteConfig.alertHtml;
       if (fTitle) fTitle.value = siteConfig.wxTitle;
       if (fDesc) fDesc.value = siteConfig.wxDesc;
-      if (fQr) fQr.value = siteConfig.wxQrUrl;
-      if (fW) fW.value = siteConfig.wxQrWidth;
-      if (fH) fH.value = siteConfig.wxQrHeight;
-      if (fGuide) fGuide.value = siteConfig.guideImgUrl;
+      if (fWxH) fWxH.value = siteConfig.wxQrMaxHeight || 110;
+      if (fWxHLbl) fWxHLbl.textContent = siteConfig.wxQrMaxHeight || 110;
+      if (fRegW) fRegW.value = siteConfig.regionQrMaxWidth || 260;
+      if (fRegWLbl) fRegWLbl.textContent = siteConfig.regionQrMaxWidth || 260;
+
+      renderAdminPreviewBox('preview-wxQrUrl', siteConfig.wxQrUrl, '暂无图片（点击上方“选择本地图片上传”，自动适应原图宽高比）');
+      renderAdminPreviewBox('preview-regionQrUrl', siteConfig.regionQrUrl, '暂无图片（点击上方“选择本地图片上传”，换区助手点击“扫码直达”自动按原比例展示）');
+      renderAdminPreviewBox('preview-guideImgUrl', siteConfig.guideImgUrl, '暂无教程图片（游客复制账号后不会弹出图片）');
     }
 
     async function initSiteConfig() {
@@ -923,10 +1132,11 @@
         alertHtml: document.getElementById('cfgAlertHtml').value.trim(),
         wxTitle: document.getElementById('cfgWxTitle').value.trim(),
         wxDesc: document.getElementById('cfgWxDesc').value.trim(),
-        wxQrUrl: document.getElementById('cfgWxQrUrl').value.trim(),
-        wxQrWidth: Number(document.getElementById('cfgWxQrWidth').value) || 96,
-        wxQrHeight: Number(document.getElementById('cfgWxQrHeight').value) || 96,
-        guideImgUrl: document.getElementById('cfgGuideImgUrl').value.trim()
+        wxQrUrl: siteConfig.wxQrUrl || '',
+        wxQrMaxHeight: Number(document.getElementById('cfgWxQrMaxHeight').value) || 110,
+        regionQrUrl: siteConfig.regionQrUrl || '',
+        regionQrMaxWidth: Number(document.getElementById('cfgRegionQrMaxWidth').value) || 260,
+        guideImgUrl: siteConfig.guideImgUrl || ''
       };
       try {
         const res = await fetch('/api/config', {
@@ -938,8 +1148,8 @@
           const data = await res.json();
           applySiteConfigToDom(data.config || payloadConfig);
           try { sessionStorage.setItem('appleToolsAdminPwd', password); } catch (e) {}
-          logAction('修改页面配置', '更新提醒/文案或右侧图片尺寸');
-          tip('已保存并全网生效！');
+          logAction('保存页面配置', '更新文案与本地上传图片');
+          tip('保存成功！所有本地上传图片已全网生效');
         } else {
           const err = await res.json().catch(() => ({}));
           tip(err.error || '保存配置失败');
@@ -1055,6 +1265,7 @@
       }
     }
     function openGuide() {
+      if (!siteConfig.guideImgUrl || !siteConfig.guideImgUrl.trim()) return;
       const modal = document.getElementById('guideModal');
       if (modal) {
         modal.classList.add('show');
