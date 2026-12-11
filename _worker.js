@@ -252,7 +252,7 @@ async function sendCodeEmail(env, toEmail, code, sceneText = '账户验证') {
   }
   const mailFrom = typeof env.MAIL_FROM === 'string' && env.MAIL_FROM.trim()
     ? env.MAIL_FROM.trim()
-    : '软件茶谈 <noreply@rjct.top>';
+    : 'RJCT <noreply@rjct.top>';
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
