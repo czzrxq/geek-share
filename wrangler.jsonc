@@ -1,0 +1,15 @@
+{
+  "name": "geek-share",
+  "main": "_worker.js",
+  "compatibility_date": "2026-04-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "ACCOUNT_KV",
+      "id": "814e1b5f82894418950f44e799631e5c"
+    }
+  ]
+}
