@@ -210,7 +210,7 @@ function generate6DigitCode() {
   return String(num).padStart(6, '0');
 }
 
-async function sendResetEmail(env, toEmail, code) {
+async function sendCodeEmail(env, toEmail, code, sceneText = '账户验证') {
   const apiKey = typeof env.RESEND_API_KEY === 'string' ? env.RESEND_API_KEY.trim() : '';
   if (!apiKey) {
     throw new Error('服务器尚未配置邮件服务密钥（RESEND_API_KEY）');
@@ -228,8 +228,8 @@ async function sendResetEmail(env, toEmail, code) {
     body: JSON.stringify({
       from: mailFrom,
       to: [toEmail],
-      subject: '【rjct.top】找回密码验证码',
-      html: `<p>您好，您正在重置 <b>rjct.top</b> 账户密码。</p>
+      subject: `【rjct.top】${sceneText}验证码`,
+      html: `<p>您好，您正在进行 <b>rjct.top</b> ${sceneText}。</p>
              <p>您的 6 位验证码为：<b style="font-size:20px;color:#2563eb;">${code}</b></p>
              <p>验证码 15 分钟内有效，如非本人操作请忽略此邮件。</p>`
     })
@@ -262,15 +262,49 @@ async function handleAuthRoutes(request, env, accHeaders) {
     return JSON.parse(rawText);
   };
 
-  // 1. 注册
+  // 1A. 发送注册邮箱验证码
+  if (path === '/api/auth/send-reg-code' && method === 'POST') {
+    let body;
+    try { body = await readJsonBody(); } catch (e) { return jsonRes({ error: '请求格式错误' }, 400); }
+    const email = String(body?.email || '').trim().toLowerCase().slice(0, 120);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonRes({ error: '邮箱格式不正确' }, 400);
+
+    const existing = await env.ACCOUNT_KV.get(`auth:user:${email}`);
+    if (existing) return jsonRes({ error: '该邮箱已注册，请直接登录' }, 409);
+
+    const rateKey = `auth:regrate:${email}`;
+    if (await env.ACCOUNT_KV.get(rateKey)) {
+      return jsonRes({ error: '发送过于频繁，请 60 秒后再试' }, 429);
+    }
+
+    const code = generate6DigitCode();
+    await env.ACCOUNT_KV.put(`auth:regcode:${email}`, code, { expirationTtl: 900 });
+    await env.ACCOUNT_KV.put(rateKey, '1', { expirationTtl: 60 });
+
+    try {
+      await sendCodeEmail(env, email, code, '账号注册');
+      return jsonRes({ ok: true, message: '注册验证码已发送至邮箱，15 分钟内有效' }, 200);
+    } catch (err) {
+      return jsonRes({ error: err.message || '邮件发送失败' }, 500);
+    }
+  }
+
+  // 1B. 校验验证码并完成注册
   if (path === '/api/auth/register' && method === 'POST') {
     let body;
     try { body = await readJsonBody(); } catch (e) { return jsonRes({ error: '请求格式错误' }, 400); }
     const email = String(body?.email || '').trim().toLowerCase().slice(0, 120);
+    const code = String(body?.code || '').trim();
     const password = String(body?.password || '');
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonRes({ error: '邮箱格式不正确' }, 400);
+    if (!code) return jsonRes({ error: '请输入邮箱验证码' }, 400);
     if (password.length < 6 || password.length > 128) return jsonRes({ error: '密码长度需在 6~128 位之间' }, 400);
+
+    const savedCode = await env.ACCOUNT_KV.get(`auth:regcode:${email}`);
+    if (!savedCode || !constantTimeEqual(savedCode, code)) {
+      return jsonRes({ error: '注册验证码错误或已过期' }, 400);
+    }
 
     const userKey = `auth:user:${email}`;
     const existing = await env.ACCOUNT_KV.get(userKey);
@@ -279,6 +313,7 @@ async function handleAuthRoutes(request, env, accHeaders) {
     const passwordHash = await hashPassword(password);
     const userObj = { email, passwordHash, createdAt: new Date().toISOString() };
     await env.ACCOUNT_KV.put(userKey, JSON.stringify(userObj));
+    await env.ACCOUNT_KV.delete(`auth:regcode:${email}`);
 
     const token = generateToken();
     await env.ACCOUNT_KV.put(`auth:session:${token}`, JSON.stringify({ email }), { expirationTtl: 60 * 60 * 24 * 7 });
@@ -342,7 +377,7 @@ async function handleAuthRoutes(request, env, accHeaders) {
     await env.ACCOUNT_KV.put(rateKey, '1', { expirationTtl: 60 });
 
     try {
-      await sendResetEmail(env, email, code);
+      await sendCodeEmail(env, email, code, '找回密码');
       return jsonRes({ ok: true, message: '验证码已发送至邮箱，15 分钟内有效' }, 200);
     } catch (err) {
       return jsonRes({ error: err.message || '邮件发送失败' }, 500);
