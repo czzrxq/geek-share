@@ -133,7 +133,23 @@
       color: var(--text-btn);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
-    .global-actions { display: flex; align-items: center; gap: 8px; }
+    .global-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-pill-btn {
+      background: var(--bg-btn);
+      color: var(--text-main);
+      border: 1px solid var(--border-btn);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .nav-pill-btn:hover { border-color: #2563eb; color: #2563eb; }
     .home-link-btn {
       text-decoration: none;
       background: #eff6ff;
@@ -163,6 +179,134 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    /* FAQ 手风琴弹窗样式 */
+    .faq-modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 84vh;
+      background: var(--bg-card);
+      border: 1px solid var(--border-btn);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .faq-modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .faq-modal-head h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .faq-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-btn);
+      background: var(--bg-btn);
+      color: var(--text-sub);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .faq-modal-body {
+      padding: 16px 20px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .faq-acc-item {
+      border: 1px solid var(--border-btn);
+      border-radius: 12px;
+      background: var(--bg-result);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+    .faq-acc-item.open { border-color: #2563eb; }
+    .faq-acc-q {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 13px 15px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      line-height: 1.45;
+    }
+    .faq-acc-arrow {
+      font-size: 12px;
+      color: var(--text-sub);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .faq-acc-item.open .faq-acc-arrow {
+      transform: rotate(180deg);
+      color: #2563eb;
+    }
+    .faq-acc-a {
+      display: none;
+      padding: 0 15px 14px;
+      font-size: 13.5px;
+      color: var(--text-sub);
+      line-height: 1.65;
+      border-top: 1px dashed var(--border-light);
+      padding-top: 10px;
+      white-space: pre-line;
+    }
+    .faq-acc-item.open .faq-acc-a { display: block; }
+    .faq-edit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-btn);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .faq-edit-top {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .faq-edit-top input {
+      flex: 1;
+      padding: 7px 9px;
+      border: 1px solid var(--border-btn);
+      background: var(--bg-btn);
+      color: var(--text-main);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .faq-edit-card textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border-btn);
+      background: var(--bg-btn);
+      color: var(--text-main);
+      border-radius: 6px;
+      font-size: 13px;
+      resize: vertical;
     }
 
     .apple-quick-bar {
@@ -603,9 +747,21 @@
       <button class="nav-switch-btn" id="nav-btn-check" onclick="switchPage('check')">🔍 批量检测</button>
     </div>
     <div class="global-actions">
+      <button class="nav-pill-btn" onclick="openFaqModal()">❓ FAQ</button>
       <button class="btn-ghost admin-only" onclick="lockAdminMode()">退出后台</button>
       <a class="home-link-btn" href="/">← 返回软件茶谈</a>
       <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="切换浅色/深色模式">🌙</button>
+    </div>
+  </div>
+
+  <!-- ❓ FAQ 手风琴折叠弹窗 -->
+  <div class="modal-mask" id="faqModal" onclick="if(event.target===this) closeFaqModal()">
+    <div class="faq-modal-card">
+      <div class="faq-modal-head">
+        <h3>❓ 常见问题解答（FAQ）</h3>
+        <button class="faq-close-btn" onclick="closeFaqModal()" title="关闭">✕</button>
+      </div>
+      <div class="faq-modal-body" id="faqAccordionList"></div>
     </div>
   </div>
 
@@ -706,7 +862,7 @@
           </div>
 
           <div class="config-panel">
-            <h4>📢 页面公告与本地图片上传设置（单张最大支持 10MB，自动按原比例缩放）</h4>
+            <h4>📢 页面公告、FAQ 问答与本地图片上传设置（单张最大支持 10MB）</h4>
             <div class="config-field">
               <label>红色重要提醒内容（支持基础 HTML 如 &lt;b&gt;加粗&lt;/b&gt;）</label>
               <textarea id="cfgAlertHtml" rows="2"></textarea>
@@ -718,6 +874,17 @@
             <div class="config-field">
               <label>公众号简介文案</label>
               <textarea id="cfgWxDesc" rows="2"></textarea>
+            </div>
+
+            <!-- ❓ FAQ 手风琴条目管理 -->
+            <div class="upload-card">
+              <div class="upload-card-head">
+                <span class="upload-card-title">❓ FAQ 常见问题管理（点击顶栏「❓ FAQ」按钮弹出手风琴）</span>
+                <div class="upload-actions">
+                  <button type="button" class="upload-pick-btn" onclick="addFaqItem()">+ 新增 FAQ 问题</button>
+                </div>
+              </div>
+              <div id="faqAdminList"></div>
             </div>
 
             <div class="upload-card">
@@ -764,7 +931,7 @@
               <div class="upload-preview" id="preview-guideImgUrl">暂无教程图片</div>
             </div>
 
-            <button class="btn-green" style="width:100%;" onclick="saveSiteConfig()">💾 保存全部文案与上传的图片</button>
+            <button class="btn-green" style="width:100%;" onclick="saveSiteConfig()">💾 保存全部文案、FAQ 与上传的图片</button>
           </div>
 
           <!-- 📝 博客文章发布与编辑面板（支持封面图 + 多个网盘链接） -->
@@ -991,6 +1158,25 @@
       document.body.removeChild(ta);
     }
 
+    const defaultFaqItems = [
+      {
+        q: '1. 共享账号应该在哪里登录？会锁机吗？',
+        a: '请务必只在【App Store（应用商店）】右上角头像处登录！千万不要在手机【设置 -> 登录 iPhone / iCloud】中登录，只要不登录 iCloud 就不会锁机也不会泄露相册/通讯录隐私。'
+      },
+      {
+        q: '2. 登录时弹出「Apple ID 安全 / 双重认证」怎么办？',
+        a: '点击弹窗下方的【其他选项】→ 再点击【不升级】即可跳过双重认证直接登录成功。'
+      },
+      {
+        q: '3. 提示「账号已锁定 / 停用」或密码错误怎么办？',
+        a: '说明当前使用人数过多或被他人误操作锁定，请直接切换列表里状态为「正常」的其他同地区账号，或稍等几分钟系统自动解锁后再试。'
+      },
+      {
+        q: '4. 下载完软件后需要退出共享账号吗？',
+        a: '建议下载完成后立即在 App Store 底部退出共享账号，换回自己的 Apple ID，方便后续正常接收应用更新。'
+      }
+    ];
+
     let siteConfig = {
       alertHtml: '🔴 <b>重要提醒：</b>使用共享账号必须从 <b>App Store（应用商店）</b> 登录，千万不要在手机【设置 / iCloud】中登录，否则可能导致锁机或隐私泄露！',
       wxTitle: '📱 关注微信公众号：MacOS管家',
@@ -999,7 +1185,8 @@
       wxQrMaxHeight: 110,
       regionQrUrl: '',
       regionQrMaxWidth: 260,
-      guideImgUrl: ''
+      guideImgUrl: '',
+      faqItems: [...defaultFaqItems]
     };
 
     function escAttr(str) {
@@ -1008,6 +1195,88 @@
         .replace(/"/g, '&quot;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
+    }
+
+    /* ❓ FAQ 手风琴渲染与后台编辑 */
+    function renderFaqModalList() {
+      const box = document.getElementById('faqAccordionList');
+      if (!box) return;
+      const items = Array.isArray(siteConfig.faqItems) && siteConfig.faqItems.length
+        ? siteConfig.faqItems
+        : defaultFaqItems;
+      box.innerHTML = items.map((item, idx) => `
+        <div class="faq-acc-item ${idx === 0 ? 'open' : ''}" id="faq-acc-${idx}">
+          <button type="button" class="faq-acc-q" onclick="toggleFaqAccordion(${idx})">
+            <span>${escAttr(item.q || '未命名问题')}</span>
+            <span class="faq-acc-arrow">▼</span>
+          </button>
+          <div class="faq-acc-a">${escAttr(item.a || '')}</div>
+        </div>
+      `).join('');
+    }
+
+    function toggleFaqAccordion(idx) {
+      const target = document.getElementById(`faq-acc-${idx}`);
+      if (!target) return;
+      const wasOpen = target.classList.contains('open');
+      document.querySelectorAll('#faqAccordionList .faq-acc-item').forEach(el => el.classList.remove('open'));
+      if (!wasOpen) target.classList.add('open');
+    }
+
+    function openFaqModal() {
+      renderFaqModalList();
+      const modal = document.getElementById('faqModal');
+      if (modal) {
+        modal.classList.add('show');
+        modal.style.display = 'flex';
+      }
+    }
+
+    function closeFaqModal() {
+      const modal = document.getElementById('faqModal');
+      if (modal) {
+        modal.classList.remove('show');
+        modal.style.display = 'none';
+      }
+    }
+
+    function renderFaqAdminList() {
+      const box = document.getElementById('faqAdminList');
+      if (!box) return;
+      if (!Array.isArray(siteConfig.faqItems)) siteConfig.faqItems = [...defaultFaqItems];
+      if (!siteConfig.faqItems.length) {
+        box.innerHTML = '<div style="font-size:12px;color:var(--text-sub);padding:6px 0;">暂无 FAQ 条目，点击右上角「+ 新增 FAQ 问题」添加</div>';
+        return;
+      }
+      box.innerHTML = siteConfig.faqItems.map((item, idx) => `
+        <div class="faq-edit-card">
+          <div class="faq-edit-top">
+            <input type="text" value="${escAttr(item.q)}" oninput="siteConfig.faqItems[${idx}].q=this.value" placeholder="输入问题标题" />
+            <button type="button" class="btn-move" onclick="moveFaqItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="上移">↑</button>
+            <button type="button" class="btn-move" onclick="moveFaqItem(${idx}, 1)" ${idx === siteConfig.faqItems.length - 1 ? 'disabled' : ''} title="下移">↓</button>
+            <button type="button" class="btn-red" onclick="removeFaqItem(${idx})" title="删除">删除</button>
+          </div>
+          <textarea rows="2" oninput="siteConfig.faqItems[${idx}].a=this.value" placeholder="输入展开后的回答内容">${escAttr(item.a)}</textarea>
+        </div>
+      `).join('');
+    }
+
+    function addFaqItem() {
+      if (!Array.isArray(siteConfig.faqItems)) siteConfig.faqItems = [];
+      siteConfig.faqItems.push({ q: '', a: '' });
+      renderFaqAdminList();
+    }
+
+    function removeFaqItem(idx) {
+      siteConfig.faqItems.splice(idx, 1);
+      renderFaqAdminList();
+    }
+
+    function moveFaqItem(idx, dir) {
+      const j = idx + dir;
+      if (j < 0 || j >= siteConfig.faqItems.length) return;
+      [siteConfig.faqItems[idx], siteConfig.faqItems[j]] = [siteConfig.faqItems[j], siteConfig.faqItems[idx]];
+      renderFaqAdminList();
     }
 
     function compressImageToDataUrl(file, maxSide = 2200, quality = 0.92) {
@@ -1111,6 +1380,9 @@
 
     function applySiteConfigToDom(cfg) {
       siteConfig = { ...siteConfig, ...(cfg || {}) };
+      if (!Array.isArray(siteConfig.faqItems) || !siteConfig.faqItems.length) {
+        siteConfig.faqItems = [...defaultFaqItems];
+      }
       const alertEl = document.getElementById('alertBoxContent');
       const titleEl = document.getElementById('wxTitleContent');
       const descEl = document.getElementById('wxDescContent');
@@ -1168,6 +1440,7 @@
       if (fRegW) fRegW.value = siteConfig.regionQrMaxWidth || 260;
       if (fRegWLbl) fRegWLbl.textContent = siteConfig.regionQrMaxWidth || 260;
 
+      renderFaqAdminList();
       renderAdminPreviewBox('preview-wxQrUrl', siteConfig.wxQrUrl, '暂无图片（点击上方“选择本地图片上传”，自动适应原图宽高比）');
       renderAdminPreviewBox('preview-regionQrUrl', siteConfig.regionQrUrl, '暂无图片（点击上方“选择本地图片上传”，换区助手点击“扫码直达”自动按原比例展示）');
       renderAdminPreviewBox('preview-guideImgUrl', siteConfig.guideImgUrl, '暂无教程图片（游客复制账号后不会弹出图片）');
@@ -1188,6 +1461,10 @@
     async function saveSiteConfig() {
       const password = (document.getElementById('pwdInput').value || getSavedAdminPwd() || '').trim();
       if (!password) return tip('请先输入后台密码');
+      const cleanFaqs = (siteConfig.faqItems || [])
+        .map(it => ({ q: String(it.q || '').trim(), a: String(it.a || '').trim() }))
+        .filter(it => it.q || it.a);
+
       const payloadConfig = {
         alertHtml: document.getElementById('cfgAlertHtml').value.trim(),
         wxTitle: document.getElementById('cfgWxTitle').value.trim(),
@@ -1196,7 +1473,8 @@
         wxQrMaxHeight: Number(document.getElementById('cfgWxQrMaxHeight').value) || 110,
         regionQrUrl: siteConfig.regionQrUrl || '',
         regionQrMaxWidth: Number(document.getElementById('cfgRegionQrMaxWidth').value) || 260,
-        guideImgUrl: siteConfig.guideImgUrl || ''
+        guideImgUrl: siteConfig.guideImgUrl || '',
+        faqItems: cleanFaqs
       };
       try {
         const res = await fetch('/api/config', {
@@ -1208,8 +1486,8 @@
           const data = await res.json();
           applySiteConfigToDom(data.config || payloadConfig);
           try { sessionStorage.setItem('appleToolsAdminPwd', password); } catch (e) {}
-          logAction('保存页面配置', '更新文案与本地上传图片');
-          tip('保存成功！所有本地上传图片已全网生效');
+          logAction('保存页面配置', '更新文案、FAQ 与本地上传图片');
+          tip('保存成功！所有配置与 FAQ 已全网生效');
         } else {
           const err = await res.json().catch(() => ({}));
           tip(err.error || '保存配置失败');
