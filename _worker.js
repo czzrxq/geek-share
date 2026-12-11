@@ -8,6 +8,7 @@ const ALLOWED_ACCOUNT_ORIGINS = new Set([
 const MAX_ACCOUNT_BODY_BYTES = 512 * 1024;
 const MAX_CONFIG_BODY_BYTES = 15 * 1024 * 1024;
 const MAX_SINGLE_IMAGE_CHARS = 14 * 1024 * 1024;
+const MAX_POSTS_BODY_BYTES = 2 * 1024 * 1024;
 
 const DEFAULT_SITE_CONFIG = {
   alertHtml: '🔴 <b>重要提醒：</b>使用共享账号必须从 <b>App Store（应用商店）</b> 登录，千万不要在手机【设置 / iCloud】中登录，否则可能导致锁机或隐私泄露！',
@@ -19,6 +20,33 @@ const DEFAULT_SITE_CONFIG = {
   regionQrMaxWidth: 260,
   guideImgUrl: ''
 };
+
+const DEFAULT_POSTS = [
+  {
+    id: 1,
+    cat: '玩机教程',
+    date: '2026-12-10',
+    title: '海外共享 Apple ID 正确登录与 App Store 换区完整教程',
+    desc: '详细图文说明如何安全在 App Store 商店内登录共享账号下载海外应用，避免在系统设置登录引发风险。',
+    content: '<p><b>重要提醒：</b>使用共享账号务必只在 <b>App Store（应用商店）</b> 右上角头像处登录，切勿在系统【设置 / iCloud】登录。</p><p>点击顶部导航栏「共享账号 & 换区」即可实时查看可用账号状态，或使用换区助手直达各国家/地区商店。</p>'
+  },
+  {
+    id: 2,
+    cat: 'Mac精选',
+    date: '2026-12-09',
+    title: 'macOS 装机必备效率工具合集（轻量纯净版）',
+    desc: '精选窗口管理、菜单栏清理、截图贴图与解压缩工具，不占后台资源，提升日常办公效率。',
+    content: '<p>推荐组合：Raycast（启动器）+ Rectangle（分屏）+ Shottr（截图）+ Keka（解压）。</p>'
+  },
+  {
+    id: 3,
+    cat: 'PC软件',
+    date: '2026-12-08',
+    title: 'Windows 常用开源免费装机软件推荐清单',
+    desc: '无广告捆绑的本地搜索、视频播放、系统清理与下载工具整理，装机一键配齐。',
+    content: '<p>推荐清单：Everything（秒搜文件）、PotPlayer（本地解码播放）、7-Zip（高压缩比解压）、Motrix（多线程下载）。</p>'
+  }
+];
 
 function getAccountCorsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
@@ -84,6 +112,22 @@ function sanitizeSiteConfig(raw) {
   };
 }
 
+function sanitizePosts(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const today = new Date().toISOString().slice(0, 10);
+  return rawList.slice(0, 100).map((item, idx) => {
+    const obj = item && typeof item === 'object' ? item : {};
+    return {
+      id: Number(obj.id) || (Date.now() + idx),
+      cat: typeof obj.cat === 'string' && obj.cat.trim() ? obj.cat.trim().slice(0, 30) : '玩机教程',
+      date: typeof obj.date === 'string' && obj.date.trim() ? obj.date.trim().slice(0, 20) : today,
+      title: typeof obj.title === 'string' ? obj.title.trim().slice(0, 160) : '',
+      desc: typeof obj.desc === 'string' ? obj.desc.trim().slice(0, 400) : '',
+      content: typeof obj.content === 'string' ? obj.content.trim().slice(0, 50000) : ''
+    };
+  }).filter(p => p.title);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -116,7 +160,7 @@ export default {
       });
     }
 
-    if (path === '/api' || path === '/api/config') {
+    if (path === '/api' || path === '/api/config' || path === '/api/posts') {
       const accHeaders = getAccountCorsHeaders(request);
 
       if (method === 'OPTIONS') {
@@ -162,6 +206,41 @@ export default {
           const cleanConfig = sanitizeSiteConfig(body?.config);
           await env.ACCOUNT_KV.put('site_config', JSON.stringify(cleanConfig));
           return new Response(JSON.stringify({ ok: true, config: cleanConfig }), { status: 200, headers: accHeaders });
+        }
+      }
+
+      if (path === '/api/posts') {
+        if (method === 'GET') {
+          const saved = await env.ACCOUNT_KV.get('blog_posts', { type: 'json' });
+          const posts = Array.isArray(saved) && saved.length ? sanitizePosts(saved) : DEFAULT_POSTS;
+          return new Response(JSON.stringify(posts), {
+            status: 200,
+            headers: { ...accHeaders, 'Cache-Control': 'no-store' }
+          });
+        }
+
+        if (method === 'POST') {
+          const expectedPwd = typeof env.ADMIN_PASSWORD === 'string' ? env.ADMIN_PASSWORD.trim() : '';
+          if (!expectedPwd) {
+            return new Response(JSON.stringify({ error: '服务端未配置 ADMIN_PASSWORD' }), { status: 500, headers: accHeaders });
+          }
+          let body;
+          try {
+            const rawText = await request.text();
+            if (new TextEncoder().encode(rawText).length > MAX_POSTS_BODY_BYTES) {
+              return new Response(JSON.stringify({ error: '文章数据过大' }), { status: 413, headers: accHeaders });
+            }
+            body = JSON.parse(rawText);
+          } catch (err) {
+            return new Response(JSON.stringify({ error: '请求格式错误' }), { status: 400, headers: accHeaders });
+          }
+          const providedPwd = typeof body?.password === 'string' ? body.password.trim() : '';
+          if (!providedPwd || !constantTimeEqual(providedPwd, expectedPwd)) {
+            return new Response(JSON.stringify({ error: '后台密码错误' }), { status: 401, headers: accHeaders });
+          }
+          const cleanPosts = sanitizePosts(body?.posts);
+          await env.ACCOUNT_KV.put('blog_posts', JSON.stringify(cleanPosts));
+          return new Response(JSON.stringify({ ok: true, posts: cleanPosts }), { status: 200, headers: accHeaders });
         }
       }
 
