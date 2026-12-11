@@ -18,6 +18,13 @@ const PUBLIC_SUBDOMAINS = new Set(['www.rjct.top']);
 
 const DEFAULT_SITE_CONFIG = {
   alertHtml: '🔴 <b>重要提醒：</b>使用共享账号必须从 <b>App Store（应用商店）</b> 登录，千万不要在手机【设置 / iCloud】中登录，否则可能导致锁机或隐私泄露！',
+  brandName: '软件茶谈',
+  fontKey: 'system',
+  textColor: '',
+  bgImageUrl: '',
+  logoUrl: '',
+  heroTitle: '优质应用分享',
+  heroSubtitle: 'PC软件 · MAC精选 · 玩机教程 · 共享账号',
   wxTitle: '📱 关注微信公众号：MacOS管家',
   wxDesc: '微信扫一扫或长按识别右侧二维码关注，获取最新可用海外苹果 ID 通知、Mac 精品软件与实用教程，防失联必备！',
   wxQrUrl: '',
@@ -39,7 +46,7 @@ const DEFAULT_POSTS = [
     date: '2026-12-10',
     title: '海外共享 Apple ID 正确登录与 App Store 换区完整教程',
     desc: '详细图文说明如何安全在 App Store 商店内登录共享账号下载海外应用，避免在系统设置登录引发风险。',
-    content: '<p><b>重要提醒：</b>使用共享账号务必只在 <b>App Store（应用商店）</b> 右上角头像处登录，切勿在系统【设置 / iCloud】登录。</p><p>点击顶部导航栏「共享账号 & 换区」即可实时查看可用账号状态，或使用换区助手直达各国家/地区商店。</p>',
+    content: '<p><b>重要提醒：</b>使用共享账号务必只在 <b>App Store（应用商店）</b> 右上角头像处登录，切勿在系统【设置 / iCloud】登录。</p><p>点击顶部导航栏「共享账号」即可实时查看可用账号状态，或使用换区助手直达各国家/地区商店。</p>',
     imgUrl: '',
     mediaMaxWidth: 640,
     mediaMaxHeight: 360,
@@ -159,8 +166,17 @@ function sanitizeFaqItems(rawFaqs) {
 function sanitizeSiteConfig(raw) {
   const obj = raw && typeof raw === 'object' ? raw : {};
   const cleanAlert = sanitizeSafeHtml(obj.alertHtml, 1500);
+  const allowedFonts = new Set(['system', 'serif', 'mono', 'rounded']);
+  const fontKey = typeof obj.fontKey === 'string' && allowedFonts.has(obj.fontKey) ? obj.fontKey : 'system';
   return {
     alertHtml: cleanAlert || DEFAULT_SITE_CONFIG.alertHtml,
+    brandName: typeof obj.brandName === 'string' && obj.brandName.trim() ? obj.brandName.trim().slice(0, 60) : DEFAULT_SITE_CONFIG.brandName,
+    fontKey,
+    textColor: typeof obj.textColor === 'string' ? obj.textColor.trim().slice(0, 40) : '',
+    bgImageUrl: typeof obj.bgImageUrl === 'string' ? obj.bgImageUrl.trim().slice(0, MAX_SINGLE_MEDIA_CHARS) : '',
+    logoUrl: typeof obj.logoUrl === 'string' ? obj.logoUrl.trim().slice(0, MAX_SINGLE_MEDIA_CHARS) : '',
+    heroTitle: typeof obj.heroTitle === 'string' && obj.heroTitle.trim() ? obj.heroTitle.trim().slice(0, 100) : DEFAULT_SITE_CONFIG.heroTitle,
+    heroSubtitle: typeof obj.heroSubtitle === 'string' && obj.heroSubtitle.trim() ? obj.heroSubtitle.trim().slice(0, 200) : DEFAULT_SITE_CONFIG.heroSubtitle,
     wxTitle: typeof obj.wxTitle === 'string' && obj.wxTitle.trim() ? obj.wxTitle.trim().slice(0, 150) : DEFAULT_SITE_CONFIG.wxTitle,
     wxDesc: typeof obj.wxDesc === 'string' && obj.wxDesc.trim() ? obj.wxDesc.trim().slice(0, 600) : DEFAULT_SITE_CONFIG.wxDesc,
     wxQrUrl: typeof obj.wxQrUrl === 'string' ? obj.wxQrUrl.trim().slice(0, MAX_SINGLE_MEDIA_CHARS) : '',
@@ -346,7 +362,6 @@ async function handleAuthRoutes(request, env, accHeaders) {
     return JSON.parse(rawText);
   };
 
-  // 1A. 发送注册邮箱验证码
   if (path === '/api/auth/send-reg-code' && method === 'POST') {
     let body;
     try { body = await readJsonBody(); } catch (e) { return jsonRes({ error: '请求格式错误' }, 400); }
@@ -374,7 +389,6 @@ async function handleAuthRoutes(request, env, accHeaders) {
     }
   }
 
-  // 1B. 校验验证码并完成注册（写入 .rjct.top 根域 Cookie）
   if (path === '/api/auth/register' && method === 'POST') {
     let body;
     try { body = await readJsonBody(); } catch (e) { return jsonRes({ error: '请求格式错误' }, 400); }
@@ -409,7 +423,6 @@ async function handleAuthRoutes(request, env, accHeaders) {
     return jsonRes({ token, user: { email } }, 200, { 'Set-Cookie': buildSessionCookie(token) });
   }
 
-  // 2. 登录（写入 .rjct.top 根域 Cookie）
   if (path === '/api/auth/login' && method === 'POST') {
     let body;
     try { body = await readJsonBody(); } catch (e) { return jsonRes({ error: '请求格式错误' }, 400); }
@@ -427,21 +440,18 @@ async function handleAuthRoutes(request, env, accHeaders) {
     return jsonRes({ token, user: { email } }, 200, { 'Set-Cookie': buildSessionCookie(token) });
   }
 
-  // 3. 校验当前登录状态（兼容 Cookie 与 Bearer Token）
   if (path === '/api/auth/me' && method === 'GET') {
     const authUser = await getAuthenticatedUser(request, env);
     if (!authUser) return jsonRes({ error: '未登录或登录已过期' }, 401);
     return jsonRes({ user: { email: authUser.email } }, 200);
   }
 
-  // 4. 注销登录（清理会话并清除 .rjct.top Cookie）
   if (path === '/api/auth/logout' && method === 'POST') {
     const authUser = await getAuthenticatedUser(request, env);
     if (authUser?.token) await env.ACCOUNT_KV.delete(`auth:session:${authUser.token}`);
     return jsonRes({ ok: true }, 200, { 'Set-Cookie': buildSessionCookie('', 0) });
   }
 
-  // 5. 发送找回密码验证码
   if (path === '/api/auth/forgot' && method === 'POST') {
     let body;
     try { body = await readJsonBody(); } catch (e) { return jsonRes({ error: '请求格式错误' }, 400); }
@@ -469,7 +479,6 @@ async function handleAuthRoutes(request, env, accHeaders) {
     }
   }
 
-  // 6. 核对验证码并重置新密码
   if (path === '/api/auth/reset' && method === 'POST') {
     let body;
     try { body = await readJsonBody(); } catch (e) { return jsonRes({ error: '请求格式错误' }, 400); }
@@ -521,12 +530,12 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
-    // 未登录访问 *.rjct.top 子域名页面时，拦截并跳转到 rjct.top 注册/登录（放行 /api/ 接口）
+    // 未登录访问 *.rjct.top 子域名页面时，拦截并跳转到主域 https://rjct.top/?login=1 登录（放行 /api/ 接口）
     const isSubdomain = hostname.endsWith('.rjct.top') && !PUBLIC_SUBDOMAINS.has(hostname);
     if (SUBDOMAIN_REQUIRE_AUTH && isSubdomain && !path.startsWith('/api/')) {
       const authUser = await getAuthenticatedUser(request, env);
       if (!authUser) {
-        const loginUrl = new URL('https://rjct.top/apple-tools');
+        const loginUrl = new URL('https://rjct.top/');
         loginUrl.searchParams.set('login', '1');
         loginUrl.searchParams.set('redirect', url.toString());
         return Response.redirect(loginUrl.toString(), 302);
@@ -534,7 +543,7 @@ export default {
     }
 
     if (path === '/admin' || path === '/admin/') {
-      return Response.redirect(`${url.origin}/apple-tools#admin`, 302);
+      return Response.redirect(`${url.origin}/#admin`, 302);
     }
 
     if (path === '/apple-tools' && env.ASSETS) {
