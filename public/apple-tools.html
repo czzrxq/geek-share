@@ -232,7 +232,6 @@
     .wx-info h2 { font-size: 16px; margin-bottom: 6px; color: #10b981; }
     .wx-info p { font-size: 13px; color: var(--text-sub); line-height: 1.6; }
 
-    /* 右侧图片容器：宽高自动随图片原比例伸缩 */
     .wx-qr {
       width: auto;
       height: auto;
@@ -484,7 +483,6 @@
     .action-btn.copy-btn { background: rgba(150, 150, 150, 0.12); }
     .empty-state { text-align: center; padding: 40px 0; color: var(--text-sub); font-size: 14px; }
 
-    /* 换区助手弹窗：图片自动按原比例自适应 */
     .qr-modal, .modal-mask {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68);
       display: none; align-items: center; justify-content: center; z-index: 1500; padding: 20px;
@@ -706,7 +704,6 @@
               <textarea id="cfgWxDesc" rows="2"></textarea>
             </div>
 
-            <!-- 1. 共享账号右侧图片 -->
             <div class="upload-card">
               <div class="upload-card-head">
                 <span class="upload-card-title">1️⃣ 共享账号卡片右侧图片（自动适应宽/横幅/方形比例）</span>
@@ -723,7 +720,6 @@
               <div class="upload-preview" id="preview-wxQrUrl">暂无图片（选择本地图片后自动按原比例显示）</div>
             </div>
 
-            <!-- 2. 换区助手扫码直达图片 -->
             <div class="upload-card">
               <div class="upload-card-head">
                 <span class="upload-card-title">2️⃣ 换区助手「💬 关注公众号：MacOS管家（扫码直达）」弹窗图片</span>
@@ -740,7 +736,6 @@
               <div class="upload-preview" id="preview-regionQrUrl">暂无图片（上传后点击“扫码直达”自动按原比例完整展示）</div>
             </div>
 
-            <!-- 3. 游客复制账号弹窗教程图片 -->
             <div class="upload-card">
               <div class="upload-card-head">
                 <span class="upload-card-title">3️⃣ 游客点击“复制账号”后弹出的教程图片</span>
@@ -756,9 +751,9 @@
             <button class="btn-green" style="width:100%;" onclick="saveSiteConfig()">💾 保存全部文案与上传的图片</button>
           </div>
 
-          <!-- 📝 博客文章发布与编辑面板 -->
+          <!-- 📝 博客文章发布与编辑面板（支持封面图 + 网盘链接 + 提取码） -->
           <div class="config-panel" id="postAdminPanel">
-            <h4>📝 博客文章发布与编辑（直接同步到首页）</h4>
+            <h4>📝 博客文章发布与编辑（支持本地封面/插图 + 网盘下载链接）</h4>
             <div class="row">
               <input type="text" id="postTitleInput" placeholder="文章标题（必填）" />
               <select id="postCatInput">
@@ -774,6 +769,25 @@
             <div class="row">
               <textarea id="postContentInput" rows="4" placeholder="文章正文（支持纯文本换行，也支持 &lt;p&gt;、&lt;b&gt;、&lt;a href=&quot;...&quot;&gt; 等 HTML 标签）"></textarea>
             </div>
+
+            <div class="upload-card">
+              <div class="upload-card-head">
+                <span class="upload-card-title">🖼️ 文章封面 / 详情插图（可选，单张最大 10MB）</span>
+                <div class="upload-actions">
+                  <input type="file" id="filePostImg" accept="image/*" style="display:none;" onchange="handlePostImageUpload(this)" />
+                  <button type="button" class="upload-pick-btn" onclick="document.getElementById('filePostImg').click()">📁 选择本地图片上传</button>
+                  <button type="button" class="upload-clear-btn" onclick="clearPostImage()">清空图片</button>
+                </div>
+              </div>
+              <div class="upload-preview" id="preview-postImg">暂无文章图片（上传后会显示在首页列表缩略图和文章详情顶部）</div>
+            </div>
+
+            <div class="row">
+              <input type="text" id="postPanNameInput" placeholder="网盘名称（如：夸克网盘 / 百度网盘 / 蓝奏云）" />
+              <input type="text" id="postPanUrlInput" placeholder="网盘下载链接（https://...，留空则不显示下载框）" />
+              <input type="text" id="postPanCodeInput" placeholder="提取码 / 密码（可选）" />
+            </div>
+
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
               <button type="button" class="btn-blue" id="postSaveBtn" onclick="upsertPost()">+ 发布 / 更新文章</button>
               <button type="button" class="btn-ghost" onclick="resetPostForm()">清空表单</button>
@@ -1069,7 +1083,7 @@
       const el = document.getElementById(boxId);
       if (!el) return;
       if (imgSrc && imgSrc.trim()) {
-        el.innerHTML = `<img src="${escAttr(imgSrc)}" alt="预览" /><span>已选择图片（尺寸自动按原比例自适应，记得点击下方“保存”按钮）</span>`;
+        el.innerHTML = `<img src="${escAttr(imgSrc)}" alt="预览" /><span>已选择图片（记得点击下方保存按钮生效）</span>`;
       } else {
         el.textContent = emptyText;
       }
@@ -1185,9 +1199,32 @@
       }
     }
 
-    /* 📝 博客文章发布与编辑管理 */
+    /* 📝 博客文章发布与编辑管理（含图片与网盘链接） */
     let blogPosts = [];
     let editingPostId = null;
+    let currentPostImgUrl = '';
+
+    async function handlePostImageUpload(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      try {
+        tip('正在处理文章图片...');
+        const res = await compressImageToDataUrl(file, 1600, 0.88);
+        currentPostImgUrl = res.dataUrl;
+        renderAdminPreviewBox('preview-postImg', currentPostImgUrl, '暂无文章图片');
+        tip(`已加载文章图片（${res.sizeMB}MB · ${res.width}×${res.height}）`);
+      } catch (err) {
+        tip(err.message || '图片处理失败');
+      } finally {
+        inputEl.value = '';
+      }
+    }
+
+    function clearPostImage() {
+      currentPostImgUrl = '';
+      renderAdminPreviewBox('preview-postImg', '', '暂无文章图片（上传后会显示在首页列表缩略图和文章详情顶部）');
+      tip('已清空当前文章图片');
+    }
 
     function formatContentHtml(raw) {
       const txt = String(raw || '').trim();
@@ -1213,24 +1250,34 @@
 
     function resetPostForm() {
       editingPostId = null;
+      currentPostImgUrl = '';
       document.getElementById('postTitleInput').value = '';
       document.getElementById('postCatInput').value = '玩机教程';
       document.getElementById('postDateInput').value = new Date().toISOString().slice(0, 10);
       document.getElementById('postDescInput').value = '';
       document.getElementById('postContentInput').value = '';
+      document.getElementById('postPanNameInput').value = '';
+      document.getElementById('postPanUrlInput').value = '';
+      document.getElementById('postPanCodeInput').value = '';
       document.getElementById('postSaveBtn').textContent = '+ 发布 / 更新文章';
+      renderAdminPreviewBox('preview-postImg', '', '暂无文章图片（上传后会显示在首页列表缩略图和文章详情顶部）');
     }
 
     function editPostItem(id) {
       const target = blogPosts.find(p => p.id === id);
       if (!target) return;
       editingPostId = target.id;
+      currentPostImgUrl = target.imgUrl || '';
       document.getElementById('postTitleInput').value = target.title || '';
       document.getElementById('postCatInput').value = target.cat || '玩机教程';
       document.getElementById('postDateInput').value = target.date || new Date().toISOString().slice(0, 10);
       document.getElementById('postDescInput').value = target.desc || '';
       document.getElementById('postContentInput').value = target.content || '';
+      document.getElementById('postPanNameInput').value = target.panName || '';
+      document.getElementById('postPanUrlInput').value = target.panUrl || '';
+      document.getElementById('postPanCodeInput').value = target.panCode || '';
       document.getElementById('postSaveBtn').textContent = '✓ 保存修改到草稿';
+      renderAdminPreviewBox('preview-postImg', currentPostImgUrl, '暂无文章图片（上传后会显示在首页列表缩略图和文章详情顶部）');
       document.getElementById('postTitleInput').focus();
     }
 
@@ -1247,21 +1294,30 @@
       const date = document.getElementById('postDateInput').value || new Date().toISOString().slice(0, 10);
       const desc = document.getElementById('postDescInput').value.trim();
       const content = formatContentHtml(document.getElementById('postContentInput').value);
+      const panName = document.getElementById('postPanNameInput').value.trim();
+      const panUrl = document.getElementById('postPanUrlInput').value.trim();
+      const panCode = document.getElementById('postPanCodeInput').value.trim();
 
       if (!title) return tip('请先填写文章标题');
 
+      const postObj = {
+        id: editingPostId !== null ? editingPostId : Date.now(),
+        title,
+        cat,
+        date,
+        desc: desc || title,
+        content: content || `<p>${escAttr(desc || title)}</p>`,
+        imgUrl: currentPostImgUrl || '',
+        panName,
+        panUrl,
+        panCode
+      };
+
       if (editingPostId !== null) {
-        blogPosts = blogPosts.map(p => p.id === editingPostId ? { ...p, title, cat, date, desc, content } : p);
+        blogPosts = blogPosts.map(p => p.id === editingPostId ? postObj : p);
         tip('已更新文章草稿，请点击绿色保存按钮同步');
       } else {
-        blogPosts.unshift({
-          id: Date.now(),
-          title,
-          cat,
-          date,
-          desc: desc || title,
-          content: content || `<p>${escAttr(desc || title)}</p>`
-        });
+        blogPosts.unshift(postObj);
         tip('已加入文章列表，请点击绿色保存按钮同步');
       }
       resetPostForm();
@@ -1279,6 +1335,8 @@
         <div class="edit-item">
           <div style="flex:1;min-width:180px;">
             <b>[${escAttr(p.cat)}]</b> ${escAttr(p.title)}
+            ${p.imgUrl ? '<span style="font-size:11px;color:#2563eb;margin-left:4px;">[有图]</span>' : ''}
+            ${p.panUrl ? '<span style="font-size:11px;color:#10b981;margin-left:4px;">[有网盘]</span>' : ''}
             <span style="font-size:12px;color:var(--text-sub);margin-left:6px;">${escAttr(p.date)}</span>
           </div>
           <button type="button" class="btn-ghost" onclick="editPostItem(${p.id})">编辑</button>
@@ -1302,7 +1360,7 @@
           try { sessionStorage.setItem('appleToolsAdminPwd', password); } catch (e) {}
           renderAdminPosts();
           logAction('同步文章', `共 ${blogPosts.length} 篇`);
-          tip('文章已保存并同步到博客首页！');
+          tip('文章（含图片与网盘链接）已同步到博客首页！');
         } else {
           const err = await res.json().catch(() => ({}));
           tip(err.error || '保存文章失败');
