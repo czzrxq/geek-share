@@ -244,17 +244,34 @@
       margin: 14px 0;
       background: #f9fafb;
     }
-    .download-box {
-      margin-top: 20px;
+    .download-section {
+      margin-top: 22px;
       padding: 16px;
       border-radius: 12px;
       background: #f8fafc;
       border: 1px solid #dbeafe;
+    }
+    .download-section-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 10px;
+    }
+    .download-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .download-row {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
     .download-info {
       font-size: 14px;
@@ -267,21 +284,21 @@
     .btn-download {
       background: #2563eb;
       color: #fff !important;
-      padding: 9px 18px;
+      padding: 8px 16px;
       border-radius: 8px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
     .btn-copy-code {
       background: #10b981;
       color: #fff;
       border: none;
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 8px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -350,9 +367,9 @@
         desc: '详细图文说明如何安全在 App Store 商店内登录共享账号下载海外应用，避免在系统设置登录引发风险。',
         content: '<p><b>重要提醒：</b>使用共享账号务必只在 <b>App Store（应用商店）</b> 右上角头像处登录，切勿在系统【设置 / iCloud】登录。</p><p>点击顶部导航栏「共享账号 & 换区」即可实时查看可用账号状态，或使用换区助手直达各国家/地区商店。</p>',
         imgUrl: '',
-        panName: '站内直达工具',
-        panUrl: '/apple-tools',
-        panCode: ''
+        panLinks: [
+          { name: '站内共享账号与换区工具', url: '/apple-tools', code: '' }
+        ]
       }
     ];
 
@@ -366,11 +383,21 @@
         .replace(/>/g, '&gt;');
     }
 
+    function getPostLinks(post) {
+      if (Array.isArray(post.panLinks) && post.panLinks.length) {
+        return post.panLinks.filter(lk => lk && lk.url);
+      }
+      if (post.panUrl) {
+        return [{ name: post.panName || '', url: post.panUrl, code: post.panCode || '' }];
+      }
+      return [];
+    }
+
     function copyCode(code, btnEl) {
       if (!code) return;
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(code).then(() => {
-          btnEl.textContent = '✓ 已复制提取码：' + code;
+          btnEl.textContent = '✓ 已复制：' + code;
         });
       } else {
         const ta = document.createElement('textarea');
@@ -379,7 +406,7 @@
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        btnEl.textContent = '✓ 已复制提取码：' + code;
+        btnEl.textContent = '✓ 已复制：' + code;
       }
     }
 
@@ -398,16 +425,24 @@
       const coverHtml = post.imgUrl
         ? `<img class="detail-cover" src="${escHtml(post.imgUrl)}" alt="${escHtml(post.title)}" />`
         : '';
-      const panLabel = post.panName ? escHtml(post.panName) : '网盘资源下载';
-      const downloadHtml = post.panUrl
-        ? `<div class="download-box">
-            <div class="download-info">
-              <div style="font-weight:700;color:#1e3a8a;">📦 ${panLabel}</div>
-              ${post.panCode ? `<div style="font-size:13px;color:var(--sub);margin-top:4px;">提取码 / 访问密码：<b>${escHtml(post.panCode)}</b></div>` : ''}
-            </div>
-            <div class="download-actions">
-              ${post.panCode ? `<button type="button" class="btn-copy-code" onclick="copyCode('${escHtml(post.panCode)}', this)">复制提取码</button>` : ''}
-              <a class="btn-download" href="${escHtml(post.panUrl)}" target="_blank" rel="noopener noreferrer">立即前往下载 ↗</a>
+      const links = getPostLinks(post);
+      const downloadHtml = links.length
+        ? `<div class="download-section">
+            <div class="download-section-title">📦 资源下载地址（共 ${links.length} 个渠道）</div>
+            <div class="download-list">
+              ${links.map((lk, idx) => {
+                const label = lk.name ? escHtml(lk.name) : `网盘下载通道 ${idx + 1}`;
+                return `<div class="download-row">
+                  <div class="download-info">
+                    <div style="font-weight:700;color:#111827;">${label}</div>
+                    ${lk.code ? `<div style="font-size:12.5px;color:var(--sub);margin-top:3px;">提取码 / 密码：<b>${escHtml(lk.code)}</b></div>` : ''}
+                  </div>
+                  <div class="download-actions">
+                    ${lk.code ? `<button type="button" class="btn-copy-code" onclick="copyCode('${escHtml(lk.code)}', this)">复制提取码</button>` : ''}
+                    <a class="btn-download" href="${escHtml(lk.url)}" target="_blank" rel="noopener noreferrer">立即下载 ↗</a>
+                  </div>
+                </div>`;
+              }).join('')}
             </div>
           </div>`
         : '';
@@ -435,20 +470,22 @@
         box.innerHTML = '<div class="post-card" style="text-align:center;color:var(--sub);justify-content:center;">暂无匹配文章</div>';
         return;
       }
-      box.innerHTML = list.map(p => `
+      box.innerHTML = list.map(p => {
+        const linkCount = getPostLinks(p).length;
+        return `
         <article class="post-card" style="cursor:pointer;" onclick="openPost(${p.id})">
           ${p.imgUrl ? `<img class="post-thumb" src="${escHtml(p.imgUrl)}" alt="${escHtml(p.title)}" loading="lazy" />` : ''}
           <div class="post-main">
             <div class="post-meta">
               <span class="badge">${escHtml(p.cat)}</span>
-              ${p.panUrl ? `<span class="badge-pan">📦 含网盘资源</span>` : ''}
+              ${linkCount ? `<span class="badge-pan">📦 ${linkCount}个下载链接</span>` : ''}
               <span>更新于 ${escHtml(p.date)}</span>
             </div>
             <h2 class="post-title">${escHtml(p.title)}</h2>
             <p class="post-desc">${escHtml(p.desc)}</p>
           </div>
-        </article>
-      `).join('');
+        </article>`;
+      }).join('');
     }
 
     async function loadCloudPosts() {
