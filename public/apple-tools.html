@@ -756,6 +756,32 @@
             <button class="btn-green" style="width:100%;" onclick="saveSiteConfig()">💾 保存全部文案与上传的图片</button>
           </div>
 
+          <!-- 📝 博客文章发布与编辑面板 -->
+          <div class="config-panel" id="postAdminPanel">
+            <h4>📝 博客文章发布与编辑（直接同步到首页）</h4>
+            <div class="row">
+              <input type="text" id="postTitleInput" placeholder="文章标题（必填）" />
+              <select id="postCatInput">
+                <option value="玩机教程">玩机教程</option>
+                <option value="Mac精选">Mac精选</option>
+                <option value="PC软件">PC软件</option>
+              </select>
+              <input type="date" id="postDateInput" />
+            </div>
+            <div class="row">
+              <input type="text" id="postDescInput" placeholder="文章摘要（显示在首页卡片简介）" />
+            </div>
+            <div class="row">
+              <textarea id="postContentInput" rows="4" placeholder="文章正文（支持纯文本换行，也支持 &lt;p&gt;、&lt;b&gt;、&lt;a href=&quot;...&quot;&gt; 等 HTML 标签）"></textarea>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <button type="button" class="btn-blue" id="postSaveBtn" onclick="upsertPost()">+ 发布 / 更新文章</button>
+              <button type="button" class="btn-ghost" onclick="resetPostForm()">清空表单</button>
+              <button type="button" class="btn-green" onclick="savePostsCloud()">💾 保存并同步文章到博客首页</button>
+            </div>
+            <div id="adminPostList"></div>
+          </div>
+
           <div class="row">
             <input type="text" id="newRegion" placeholder="地区/国家（如：日本）" />
             <input type="text" id="newUser" placeholder="账号" />
@@ -1159,6 +1185,133 @@
       }
     }
 
+    /* 📝 博客文章发布与编辑管理 */
+    let blogPosts = [];
+    let editingPostId = null;
+
+    function formatContentHtml(raw) {
+      const txt = String(raw || '').trim();
+      if (!txt) return '';
+      if (/<[a-z][\s\S]*>/i.test(txt)) return txt;
+      return txt.split(/\n+/).map(line => `<p>${escAttr(line)}</p>`).join('');
+    }
+
+    async function initAdminPosts() {
+      const dateEl = document.getElementById('postDateInput');
+      if (dateEl && !dateEl.value) {
+        dateEl.value = new Date().toISOString().slice(0, 10);
+      }
+      try {
+        const res = await fetch('/api/posts', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          blogPosts = Array.isArray(data) ? data : [];
+        }
+      } catch (e) {}
+      renderAdminPosts();
+    }
+
+    function resetPostForm() {
+      editingPostId = null;
+      document.getElementById('postTitleInput').value = '';
+      document.getElementById('postCatInput').value = '玩机教程';
+      document.getElementById('postDateInput').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('postDescInput').value = '';
+      document.getElementById('postContentInput').value = '';
+      document.getElementById('postSaveBtn').textContent = '+ 发布 / 更新文章';
+    }
+
+    function editPostItem(id) {
+      const target = blogPosts.find(p => p.id === id);
+      if (!target) return;
+      editingPostId = target.id;
+      document.getElementById('postTitleInput').value = target.title || '';
+      document.getElementById('postCatInput').value = target.cat || '玩机教程';
+      document.getElementById('postDateInput').value = target.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('postDescInput').value = target.desc || '';
+      document.getElementById('postContentInput').value = target.content || '';
+      document.getElementById('postSaveBtn').textContent = '✓ 保存修改到草稿';
+      document.getElementById('postTitleInput').focus();
+    }
+
+    function deletePostItem(id) {
+      blogPosts = blogPosts.filter(p => p.id !== id);
+      if (editingPostId === id) resetPostForm();
+      renderAdminPosts();
+      tip('已从列表移除，请点“保存并同步文章到博客首页”生效');
+    }
+
+    function upsertPost() {
+      const title = document.getElementById('postTitleInput').value.trim();
+      const cat = document.getElementById('postCatInput').value;
+      const date = document.getElementById('postDateInput').value || new Date().toISOString().slice(0, 10);
+      const desc = document.getElementById('postDescInput').value.trim();
+      const content = formatContentHtml(document.getElementById('postContentInput').value);
+
+      if (!title) return tip('请先填写文章标题');
+
+      if (editingPostId !== null) {
+        blogPosts = blogPosts.map(p => p.id === editingPostId ? { ...p, title, cat, date, desc, content } : p);
+        tip('已更新文章草稿，请点击绿色保存按钮同步');
+      } else {
+        blogPosts.unshift({
+          id: Date.now(),
+          title,
+          cat,
+          date,
+          desc: desc || title,
+          content: content || `<p>${escAttr(desc || title)}</p>`
+        });
+        tip('已加入文章列表，请点击绿色保存按钮同步');
+      }
+      resetPostForm();
+      renderAdminPosts();
+    }
+
+    function renderAdminPosts() {
+      const box = document.getElementById('adminPostList');
+      if (!box) return;
+      if (!blogPosts.length) {
+        box.innerHTML = '<div style="font-size:12px;color:var(--text-sub);padding:8px 0;">暂无文章，填写上方表单即可发布</div>';
+        return;
+      }
+      box.innerHTML = blogPosts.map(p => `
+        <div class="edit-item">
+          <div style="flex:1;min-width:180px;">
+            <b>[${escAttr(p.cat)}]</b> ${escAttr(p.title)}
+            <span style="font-size:12px;color:var(--text-sub);margin-left:6px;">${escAttr(p.date)}</span>
+          </div>
+          <button type="button" class="btn-ghost" onclick="editPostItem(${p.id})">编辑</button>
+          <button type="button" class="btn-red" onclick="deletePostItem(${p.id})">删除</button>
+        </div>
+      `).join('');
+    }
+
+    async function savePostsCloud() {
+      const password = (document.getElementById('pwdInput').value || getSavedAdminPwd() || '').trim();
+      if (!password) return tip('请先输入后台密码');
+      try {
+        const res = await fetch('/api/posts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password, posts: blogPosts })
+        });
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (Array.isArray(data.posts)) blogPosts = data.posts;
+          try { sessionStorage.setItem('appleToolsAdminPwd', password); } catch (e) {}
+          renderAdminPosts();
+          logAction('同步文章', `共 ${blogPosts.length} 篇`);
+          tip('文章已保存并同步到博客首页！');
+        } else {
+          const err = await res.json().catch(() => ({}));
+          tip(err.error || '保存文章失败');
+        }
+      } catch (e) {
+        tip('无法连接云端，请检查网络');
+      }
+    }
+
     let list = [];
     let searchKeyword = '';
     let filterStatus = '';
@@ -1183,6 +1336,7 @@
         const pwdEl = document.getElementById('pwdInput');
         if (pwdEl && !pwdEl.value) pwdEl.value = getSavedAdminPwd();
         applySiteConfigToDom(siteConfig);
+        renderAdminPosts();
         drawAdmin();
         renderStats();
       }
@@ -1548,6 +1702,7 @@
 
     syncRoleUI();
     initSiteConfig();
+    initAdminPosts();
     initAccounts();
 
     const csvData = `cc,country
