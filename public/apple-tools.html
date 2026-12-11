@@ -181,7 +181,6 @@
       flex-shrink: 0;
     }
 
-    /* 用户登录 / 注册 / 找回密码弹窗 */
     .auth-user-badge {
       display: inline-flex;
       align-items: center;
@@ -267,7 +266,6 @@
     }
     .auth-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* FAQ 手风琴弹窗样式 */
     .faq-modal-card {
       width: 100%;
       max-width: 560px;
@@ -445,7 +443,6 @@
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .top-bar h1 { font-size: 18px; color: var(--text-main); }
-    .top-bar-sub { font-size: 12px; color: var(--text-sub); }
     .alert-box {
       background: var(--alert-bg); border: 1px solid var(--alert-border);
       color: var(--alert-text); padding: 12px 16px; border-radius: 10px;
@@ -475,11 +472,10 @@
       align-items: center;
       justify-content: center;
     }
-    .wx-qr img {
+    .wx-qr img, .wx-qr video {
       width: auto;
       height: auto;
       max-width: 100%;
-      max-height: 110px;
       object-fit: contain;
       display: block;
       border-radius: 6px;
@@ -592,23 +588,48 @@
       gap: 10px;
       font-size: 12px;
       color: var(--text-sub);
+      flex-wrap: wrap;
     }
-    .upload-preview img {
-      max-height: 76px;
+    .upload-preview img, .upload-preview video {
+      max-height: 90px;
+      max-width: 180px;
       width: auto;
       border-radius: 6px;
       border: 1px solid var(--border-btn);
       background: #fff;
     }
-    .range-row {
-      display: flex;
-      align-items: center;
+    .size-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
       margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-light);
+    }
+    .range-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
       font-size: 12px;
       color: var(--text-sub);
     }
-    .range-row input[type="range"] { flex: 1; accent-color: #2563eb; }
+    .range-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .range-row input[type="range"] { width: 100%; accent-color: #2563eb; }
+    .size-num-input {
+      width: 68px !important;
+      padding: 3px 6px !important;
+      font-size: 12px !important;
+      border: 1px solid var(--border-btn);
+      border-radius: 5px;
+      background: var(--bg-btn);
+      color: var(--text-main);
+      text-align: right;
+    }
     .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     #adminBox .row input, #adminBox .row select, #adminBox .row textarea {
       flex: 1; min-width: 120px; padding: 8px 10px;
@@ -710,7 +731,6 @@
       padding: 14px 16px; border-bottom: 1px solid var(--border-item);
     }
     .list-item:last-child { border-bottom: none; }
-    .list-item.hidden-item { display: none; }
     .item-left { display: flex; align-items: center; gap: 12px; flex: 1; overflow: hidden; }
     .list-flag {
       width: 34px; height: 24px; padding: 2px; background-color: var(--flag-bg);
@@ -735,7 +755,7 @@
     }
     .qr-modal.show, .modal-mask.show { display: flex !important; }
     .qr-card {
-      width: 100%; max-width: 360px; border-radius: 24px;
+      width: 100%; max-width: 420px; border-radius: 24px;
       padding: 24px 20px; text-align: center; background: var(--bg-card);
     }
     .qr-img-box {
@@ -750,19 +770,18 @@
       align-items: center;
       justify-content: center;
     }
-    .qr-img-box img {
+    .qr-img-box img, .qr-img-box video {
       width: auto;
       height: auto;
-      max-width: 260px;
-      max-height: 280px;
+      max-width: 100%;
       object-fit: contain;
       display: block;
       border-radius: 8px;
     }
     .qr-actions { display: flex; gap: 10px; }
     .qr-actions button { flex: 1; padding: 10px 0; border-radius: 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .modal-box { position: relative; max-width: 480px; width: 100%; background: #fff; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
-    .modal-box img { display: block; width: 100%; height: auto; max-height: 84vh; object-fit: contain; border-radius: 12px; }
+    .modal-box { position: relative; max-width: 640px; width: auto; max-height: 90vh; background: #fff; border-radius: 12px; padding: 8px; box-shadow: 0 12px 32px rgba(0,0,0,0.35); display: inline-flex; align-items: center; justify-content: center; }
+    .modal-box img, .modal-box video { display: block; width: auto; height: auto; max-width: 100%; object-fit: contain; border-radius: 10px; }
     .modal-close {
       position: absolute; top: -12px; right: -12px; width: 32px; height: 32px;
       border-radius: 50%; background: #ef4444; color: #fff; border: 2px solid #fff;
@@ -806,7 +825,6 @@
     }
     .success-text { color: #00b42a; }
     .error-text { color: #f53f3f; }
-    .split-line { color: var(--split-color); }
 
     .toast {
       position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%);
@@ -856,7 +874,6 @@
         <button type="button" class="auth-tab" id="tab-forgot" onclick="switchAuthTab('forgot')">找回密码</button>
       </div>
 
-      <!-- 登录 -->
       <div id="form-login">
         <div class="auth-field">
           <label>邮箱</label>
@@ -869,7 +886,6 @@
         <button type="button" class="auth-submit-btn" id="btnSubmitLogin" onclick="submitLogin()">立即登录</button>
       </div>
 
-      <!-- 注册 -->
       <div id="form-register" style="display:none;">
         <div class="auth-field">
           <label>邮箱</label>
@@ -893,7 +909,6 @@
         <button type="button" class="auth-submit-btn" id="btnSubmitReg" onclick="submitRegister()">创建账号</button>
       </div>
 
-      <!-- 找回密码 -->
       <div id="form-forgot" style="display:none;">
         <div class="auth-field">
           <label>注册邮箱</label>
@@ -960,9 +975,9 @@
   </div>
 
   <div class="modal-mask" id="guideModal" onclick="if(event.target===this) closeGuide()">
-    <div class="modal-box">
+    <div class="modal-box" id="guideModalBox">
       <button class="modal-close" onclick="closeGuide()" title="关闭">×</button>
-      <img id="guideModalImg" src="" alt="App Store 登录教程" />
+      <div id="guideModalMediaSlot"></div>
     </div>
   </div>
 
@@ -999,9 +1014,7 @@
           <h2 id="wxTitleContent">📱 关注微信公众号：MacOS管家</h2>
           <p id="wxDescContent">微信扫一扫或长按识别右侧二维码关注，获取最新可用海外苹果 ID 通知、Mac 精品软件与实用教程，防失联必备！</p>
         </div>
-        <div class="wx-qr" id="wxQrBox" style="display:none;">
-          <img id="wxQrImg" src="" alt="公众号图片" />
-        </div>
+        <div class="wx-qr" id="wxQrBox" style="display:none;"></div>
       </div>
 
       <div id="adminBox">
@@ -1023,7 +1036,7 @@
           </div>
 
           <div class="config-panel">
-            <h4>📢 页面公告、FAQ 问答与本地图片上传设置（单张最大支持 10MB）</h4>
+            <h4>📢 页面公告、FAQ 问答与本地图片/视频管理（支持自定义缩放尺寸）</h4>
             <div class="config-field">
               <label>红色重要提醒内容（支持基础 HTML 如 &lt;b&gt;加粗&lt;/b&gt;）</label>
               <textarea id="cfgAlertHtml" rows="2"></textarea>
@@ -1047,55 +1060,98 @@
               <div id="faqAdminList"></div>
             </div>
 
+            <!-- 1. 共享账号卡片右侧图片/视频 -->
             <div class="upload-card">
               <div class="upload-card-head">
-                <span class="upload-card-title">1️⃣ 共享账号卡片右侧图片（自动适应宽/横幅/方形比例）</span>
+                <span class="upload-card-title">1️⃣ 共享账号卡片右侧媒体（本地上传图片或视频 + 自由调大小）</span>
                 <div class="upload-actions">
-                  <input type="file" id="fileWxQr" accept="image/*" style="display:none;" onchange="handleLocalImageUpload(this, 'wxQrUrl')" />
-                  <button type="button" class="upload-pick-btn" onclick="document.getElementById('fileWxQr').click()">📁 选择本地图片上传</button>
-                  <button type="button" class="upload-clear-btn" onclick="clearConfigImage('wxQrUrl')">清空隐藏</button>
+                  <input type="file" id="fileWxQr" accept="image/*,video/mp4,video/webm,video/ogg" style="display:none;" onchange="handleLocalMediaUpload(this, 'wxQrUrl')" />
+                  <button type="button" class="upload-pick-btn" onclick="document.getElementById('fileWxQr').click()">📁 上传本地图片/视频</button>
+                  <button type="button" class="upload-clear-btn" onclick="clearConfigMedia('wxQrUrl')">清空隐藏</button>
                 </div>
               </div>
-              <div class="range-row">
-                <span>缩放大小（最大高度）：<b id="wxQrHeightLabel">110</b>px</span>
-                <input type="range" id="cfgWxQrMaxHeight" min="48" max="360" value="110" oninput="updateScalePreview('wxQr')" />
+              <div class="size-controls">
+                <div class="range-row">
+                  <div class="range-line">
+                    <span>最大宽度</span>
+                    <input type="number" class="size-num-input" id="numWxQrMaxWidth" min="60" max="800" value="320" oninput="syncMediaSize('wxQr', 'width', this.value)" />
+                  </div>
+                  <input type="range" id="cfgWxQrMaxWidth" min="60" max="800" value="320" oninput="syncMediaSize('wxQr', 'width', this.value)" />
+                </div>
+                <div class="range-row">
+                  <div class="range-line">
+                    <span>最大高度</span>
+                    <input type="number" class="size-num-input" id="numWxQrMaxHeight" min="48" max="500" value="110" oninput="syncMediaSize('wxQr', 'height', this.value)" />
+                  </div>
+                  <input type="range" id="cfgWxQrMaxHeight" min="48" max="500" value="110" oninput="syncMediaSize('wxQr', 'height', this.value)" />
+                </div>
               </div>
-              <div class="upload-preview" id="preview-wxQrUrl">暂无图片（选择本地图片后自动按原比例显示）</div>
+              <div class="upload-preview" id="preview-wxQrUrl">暂无媒体</div>
             </div>
 
+            <!-- 2. 换区助手弹窗图片/视频 -->
             <div class="upload-card">
               <div class="upload-card-head">
-                <span class="upload-card-title">2️⃣ 换区助手「💬 关注公众号：MacOS管家（扫码直达）」弹窗图片</span>
+                <span class="upload-card-title">2️⃣ 换区助手「扫码直达」弹窗媒体（本地上传图片或视频 + 自由调大小）</span>
                 <div class="upload-actions">
-                  <input type="file" id="fileRegionQr" accept="image/*" style="display:none;" onchange="handleLocalImageUpload(this, 'regionQrUrl')" />
-                  <button type="button" class="upload-pick-btn" onclick="document.getElementById('fileRegionQr').click()">📁 选择本地图片上传</button>
-                  <button type="button" class="upload-clear-btn" onclick="clearConfigImage('regionQrUrl')">清空</button>
+                  <input type="file" id="fileRegionQr" accept="image/*,video/mp4,video/webm,video/ogg" style="display:none;" onchange="handleLocalMediaUpload(this, 'regionQrUrl')" />
+                  <button type="button" class="upload-pick-btn" onclick="document.getElementById('fileRegionQr').click()">📁 上传本地图片/视频</button>
+                  <button type="button" class="upload-clear-btn" onclick="clearConfigMedia('regionQrUrl')">清空</button>
                 </div>
               </div>
-              <div class="range-row">
-                <span>弹窗图片大小（最大宽度）：<b id="regionQrWidthLabel">260</b>px</span>
-                <input type="range" id="cfgRegionQrMaxWidth" min="120" max="420" value="260" oninput="updateScalePreview('regionQr')" />
+              <div class="size-controls">
+                <div class="range-row">
+                  <div class="range-line">
+                    <span>弹窗最大宽度</span>
+                    <input type="number" class="size-num-input" id="numRegionQrMaxWidth" min="120" max="600" value="260" oninput="syncMediaSize('regionQr', 'width', this.value)" />
+                  </div>
+                  <input type="range" id="cfgRegionQrMaxWidth" min="120" max="600" value="260" oninput="syncMediaSize('regionQr', 'width', this.value)" />
+                </div>
+                <div class="range-row">
+                  <div class="range-line">
+                    <span>弹窗最大高度</span>
+                    <input type="number" class="size-num-input" id="numRegionQrMaxHeight" min="100" max="600" value="320" oninput="syncMediaSize('regionQr', 'height', this.value)" />
+                  </div>
+                  <input type="range" id="cfgRegionQrMaxHeight" min="100" max="600" value="320" oninput="syncMediaSize('regionQr', 'height', this.value)" />
+                </div>
               </div>
-              <div class="upload-preview" id="preview-regionQrUrl">暂无图片（上传后点击“扫码直达”自动按原比例完整展示）</div>
+              <div class="upload-preview" id="preview-regionQrUrl">暂无媒体</div>
             </div>
 
+            <!-- 3. 游客复制后弹窗教程图片/视频 -->
             <div class="upload-card">
               <div class="upload-card-head">
-                <span class="upload-card-title">3️⃣ 游客点击“复制账号”后弹出的教程图片</span>
+                <span class="upload-card-title">3️⃣ 游客复制账号后弹出的教程媒体（本地上传图片或视频 + 自由调大小）</span>
                 <div class="upload-actions">
-                  <input type="file" id="fileGuideImg" accept="image/*" style="display:none;" onchange="handleLocalImageUpload(this, 'guideImgUrl')" />
-                  <button type="button" class="upload-pick-btn" onclick="document.getElementById('fileGuideImg').click()">📁 选择本地图片上传</button>
-                  <button type="button" class="upload-clear-btn" onclick="clearConfigImage('guideImgUrl')">清空不弹窗</button>
+                  <input type="file" id="fileGuideImg" accept="image/*,video/mp4,video/webm,video/ogg" style="display:none;" onchange="handleLocalMediaUpload(this, 'guideImgUrl')" />
+                  <button type="button" class="upload-pick-btn" onclick="document.getElementById('fileGuideImg').click()">📁 上传本地图片/视频</button>
+                  <button type="button" class="upload-clear-btn" onclick="clearConfigMedia('guideImgUrl')">清空不弹窗</button>
                 </div>
               </div>
-              <div class="upload-preview" id="preview-guideImgUrl">暂无教程图片</div>
+              <div class="size-controls">
+                <div class="range-row">
+                  <div class="range-line">
+                    <span>教程最大宽度</span>
+                    <input type="number" class="size-num-input" id="numGuideImgMaxWidth" min="160" max="900" value="560" oninput="syncMediaSize('guideImg', 'width', this.value)" />
+                  </div>
+                  <input type="range" id="cfgGuideImgMaxWidth" min="160" max="900" value="560" oninput="syncMediaSize('guideImg', 'width', this.value)" />
+                </div>
+                <div class="range-row">
+                  <div class="range-line">
+                    <span>教程最大高度</span>
+                    <input type="number" class="size-num-input" id="numGuideImgMaxHeight" min="120" max="760" value="520" oninput="syncMediaSize('guideImg', 'height', this.value)" />
+                  </div>
+                  <input type="range" id="cfgGuideImgMaxHeight" min="120" max="760" value="520" oninput="syncMediaSize('guideImg', 'height', this.value)" />
+                </div>
+              </div>
+              <div class="upload-preview" id="preview-guideImgUrl">暂无教程媒体</div>
             </div>
 
-            <button class="btn-green" style="width:100%;" onclick="saveSiteConfig()">💾 保存全部文案、FAQ 与上传的图片</button>
+            <button class="btn-green" style="width:100%;" onclick="saveSiteConfig()">💾 保存全部文案、FAQ 与本地媒体/尺寸</button>
           </div>
 
           <div class="config-panel" id="postAdminPanel">
-            <h4>📝 博客文章发布与编辑（支持本地封面/插图 + 多个网盘下载链接）</h4>
+            <h4>📝 博客文章发布与编辑（支持本地图片/视频 + 自定义尺寸 + 多网盘链接）</h4>
             <div class="row">
               <input type="text" id="postTitleInput" placeholder="文章标题（必填）" />
               <select id="postCatInput">
@@ -1114,14 +1170,30 @@
 
             <div class="upload-card">
               <div class="upload-card-head">
-                <span class="upload-card-title">🖼️ 文章封面 / 详情插图（可选，单张最大 10MB）</span>
+                <span class="upload-card-title">🖼️🎬 文章封面 / 插图图片或视频（可调大小）</span>
                 <div class="upload-actions">
-                  <input type="file" id="filePostImg" accept="image/*" style="display:none;" onchange="handlePostImageUpload(this)" />
-                  <button type="button" class="upload-pick-btn" onclick="document.getElementById('filePostImg').click()">📁 选择本地图片上传</button>
-                  <button type="button" class="upload-clear-btn" onclick="clearPostImage()">清空图片</button>
+                  <input type="file" id="filePostImg" accept="image/*,video/mp4,video/webm,video/ogg" style="display:none;" onchange="handlePostMediaUpload(this)" />
+                  <button type="button" class="upload-pick-btn" onclick="document.getElementById('filePostImg').click()">📁 上传本地图片/视频</button>
+                  <button type="button" class="upload-clear-btn" onclick="clearPostMedia()">清空媒体</button>
                 </div>
               </div>
-              <div class="upload-preview" id="preview-postImg">暂无文章图片（上传后会显示在首页列表缩略图和文章详情顶部）</div>
+              <div class="size-controls">
+                <div class="range-row">
+                  <div class="range-line">
+                    <span>文章媒体最大宽度</span>
+                    <input type="number" class="size-num-input" id="numPostMediaMaxWidth" min="120" max="900" value="640" oninput="syncPostMediaSize('width', this.value)" />
+                  </div>
+                  <input type="range" id="cfgPostMediaMaxWidth" min="120" max="900" value="640" oninput="syncPostMediaSize('width', this.value)" />
+                </div>
+                <div class="range-row">
+                  <div class="range-line">
+                    <span>文章媒体最大高度</span>
+                    <input type="number" class="size-num-input" id="numPostMediaMaxHeight" min="80" max="600" value="360" oninput="syncPostMediaSize('height', this.value)" />
+                  </div>
+                  <input type="range" id="cfgPostMediaMaxHeight" min="80" max="600" value="360" oninput="syncPostMediaSize('height', this.value)" />
+                </div>
+              </div>
+              <div class="upload-preview" id="preview-postImg">暂无文章媒体</div>
             </div>
 
             <div class="upload-card">
@@ -1214,9 +1286,7 @@
       <div class="qr-card glass-effect">
         <h3>MacOS管家</h3>
         <p>微信扫码或长按识别二维码关注<br>获取更多苹果玩机与实用工具</p>
-        <div class="qr-img-box" id="regionQrBox" style="display:none;">
-          <img id="qrModalImg" src="" alt="公众号图片">
-        </div>
+        <div class="qr-img-box" id="regionQrBox" style="display:none;"></div>
         <p id="regionQrEmptyTip" style="font-size:12px;color:var(--text-sub);margin:14px 0;display:none;">微信搜索公众号【MacOS管家】即可关注</p>
         <div class="qr-actions">
           <button class="action-btn copy-btn glass-effect" onclick="copyWechat()">复制公众号名</button>
@@ -1609,10 +1679,14 @@
       wxTitle: '📱 关注微信公众号：MacOS管家',
       wxDesc: '微信扫一扫或长按识别右侧二维码关注，获取最新可用海外苹果 ID 通知、Mac 精品软件与实用教程，防失联必备！',
       wxQrUrl: '',
+      wxQrMaxWidth: 320,
       wxQrMaxHeight: 110,
       regionQrUrl: '',
       regionQrMaxWidth: 260,
+      regionQrMaxHeight: 320,
       guideImgUrl: '',
+      guideImgMaxWidth: 560,
+      guideImgMaxHeight: 520,
       faqItems: [...defaultFaqItems]
     };
 
@@ -1622,6 +1696,25 @@
         .replace(/"/g, '&quot;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
+    }
+
+    function isVideoMedia(src) {
+      const s = String(src || '').trim();
+      if (!s) return false;
+      if (s.startsWith('data:video/')) return true;
+      return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(s);
+    }
+
+    function renderMediaElement(src, { maxWidth, maxHeight, controls = true, autoplay = false, loop = false, muted = false, alt = '媒体' } = {}) {
+      const clean = String(src || '').trim();
+      if (!clean) return '';
+      const styleParts = ['object-fit:contain;', 'display:block;'];
+      if (maxWidth) styleParts.push(`max-width:${Number(maxWidth)}px;`);
+      if (maxHeight) styleParts.push(`max-height:${Number(maxHeight)}px;`);
+      if (isVideoMedia(clean)) {
+        return `<video src="${escAttr(clean)}" style="${styleParts.join(' ')}" ${controls ? 'controls' : ''} ${autoplay ? 'autoplay' : ''} ${loop ? 'loop' : ''} ${muted ? 'muted' : ''} playsinline></video>`;
+      }
+      return `<img src="${escAttr(clean)}" alt="${escAttr(alt)}" style="${styleParts.join(' ')}" />`;
     }
 
     function renderFaqModalList() {
@@ -1753,52 +1846,75 @@
       });
     }
 
-    async function handleLocalImageUpload(inputEl, targetKey) {
+    function readVideoToDataUrl(file, maxMB = 12) {
+      return new Promise((resolve, reject) => {
+        if (file.size > maxMB * 1024 * 1024) {
+          return reject(new Error(`本地视频建议不超过 ${maxMB}MB，以免超出存储体积限制`));
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('读取视频文件失败'));
+        reader.onload = (e) => {
+          resolve({
+            dataUrl: String(e.target.result || ''),
+            sizeMB: (file.size / (1024 * 1024)).toFixed(2)
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleLocalMediaUpload(inputEl, targetKey) {
       const file = inputEl.files && inputEl.files[0];
       if (!file) return;
       try {
-        tip('正在处理图片，请稍候...');
-        const maxSide = targetKey === 'guideImgUrl' ? 2400 : 1800;
-        const res = await compressImageToDataUrl(file, maxSide, 0.92);
-        siteConfig[targetKey] = res.dataUrl;
-        applySiteConfigToDom(siteConfig);
-        tip(`已加载图片（${res.sizeMB}MB · ${res.width}×${res.height}），请点下方保存按钮！`);
+        if (file.type.startsWith('video/')) {
+          tip('正在读取本地视频，请稍候...');
+          const res = await readVideoToDataUrl(file, 12);
+          siteConfig[targetKey] = res.dataUrl;
+          applySiteConfigToDom(siteConfig);
+          tip(`已加载本地视频（${res.sizeMB}MB），可拖动滑块调大小并点击保存！`);
+        } else {
+          tip('正在处理本地图片，请稍候...');
+          const maxSide = targetKey === 'guideImgUrl' ? 2400 : 1800;
+          const res = await compressImageToDataUrl(file, maxSide, 0.92);
+          siteConfig[targetKey] = res.dataUrl;
+          applySiteConfigToDom(siteConfig);
+          tip(`已加载本地图片（${res.sizeMB}MB · ${res.width}×${res.height}），可调大小并点击保存！`);
+        }
       } catch (err) {
-        tip(err.message || '图片处理失败');
+        tip(err.message || '媒体处理失败');
       } finally {
         inputEl.value = '';
       }
     }
 
-    function clearConfigImage(targetKey) {
+    function clearConfigMedia(targetKey) {
       siteConfig[targetKey] = '';
       applySiteConfigToDom(siteConfig);
-      tip('已清空该图片，点下方保存后全网生效');
+      tip('已清空该媒体，点下方保存后全网生效');
     }
 
-    function updateScalePreview(kind) {
+    function syncMediaSize(kind, axis, rawVal) {
+      const num = Math.max(40, Math.min(1200, Number(rawVal) || 120));
       if (kind === 'wxQr') {
-        const val = Number(document.getElementById('cfgWxQrMaxHeight')?.value) || 110;
-        siteConfig.wxQrMaxHeight = val;
-        const lbl = document.getElementById('wxQrHeightLabel');
-        if (lbl) lbl.textContent = val;
-        const img = document.getElementById('wxQrImg');
-        if (img) img.style.maxHeight = val + 'px';
+        if (axis === 'width') siteConfig.wxQrMaxWidth = num;
+        else siteConfig.wxQrMaxHeight = num;
       } else if (kind === 'regionQr') {
-        const val = Number(document.getElementById('cfgRegionQrMaxWidth')?.value) || 260;
-        siteConfig.regionQrMaxWidth = val;
-        const lbl = document.getElementById('regionQrWidthLabel');
-        if (lbl) lbl.textContent = val;
-        const img = document.getElementById('qrModalImg');
-        if (img) img.style.maxWidth = val + 'px';
+        if (axis === 'width') siteConfig.regionQrMaxWidth = num;
+        else siteConfig.regionQrMaxHeight = num;
+      } else if (kind === 'guideImg') {
+        if (axis === 'width') siteConfig.guideImgMaxWidth = num;
+        else siteConfig.guideImgMaxHeight = num;
       }
+      applySiteConfigToDom(siteConfig);
     }
 
-    function renderAdminPreviewBox(boxId, imgSrc, emptyText) {
+    function renderAdminPreviewBox(boxId, mediaSrc, emptyText) {
       const el = document.getElementById(boxId);
       if (!el) return;
-      if (imgSrc && imgSrc.trim()) {
-        el.innerHTML = `<img src="${escAttr(imgSrc)}" alt="预览" /><span>已选择图片（记得点击下方保存按钮生效）</span>`;
+      if (mediaSrc && mediaSrc.trim()) {
+        const previewEl = renderMediaElement(mediaSrc, { maxWidth: 180, maxHeight: 95, controls: true, alt: '预览' });
+        el.innerHTML = `${previewEl}<span>已选择本地媒体（可调大小，记得点击保存按钮生效）</span>`;
       } else {
         el.textContent = emptyText;
       }
@@ -1809,67 +1925,90 @@
       if (!Array.isArray(siteConfig.faqItems) || !siteConfig.faqItems.length) {
         siteConfig.faqItems = [...defaultFaqItems];
       }
+
       const alertEl = document.getElementById('alertBoxContent');
       const titleEl = document.getElementById('wxTitleContent');
       const descEl = document.getElementById('wxDescContent');
       const qrBox = document.getElementById('wxQrBox');
-      const qrImg = document.getElementById('wxQrImg');
-
       const regionQrBox = document.getElementById('regionQrBox');
-      const qrModalImg = document.getElementById('qrModalImg');
       const regionQrEmptyTip = document.getElementById('regionQrEmptyTip');
-      const guideImg = document.getElementById('guideModalImg');
+      const guideSlot = document.getElementById('guideModalMediaSlot');
 
       if (alertEl) alertEl.innerHTML = siteConfig.alertHtml;
       if (titleEl) titleEl.textContent = siteConfig.wxTitle;
       if (descEl) descEl.textContent = siteConfig.wxDesc;
 
-      if (qrBox && qrImg) {
+      if (qrBox) {
         if (siteConfig.wxQrUrl && siteConfig.wxQrUrl.trim()) {
           qrBox.style.display = 'inline-flex';
-          qrImg.src = siteConfig.wxQrUrl.trim();
-          qrImg.style.maxHeight = (Number(siteConfig.wxQrMaxHeight) || 110) + 'px';
+          qrBox.innerHTML = renderMediaElement(siteConfig.wxQrUrl.trim(), {
+            maxWidth: siteConfig.wxQrMaxWidth || 320,
+            maxHeight: siteConfig.wxQrMaxHeight || 110,
+            controls: isVideoMedia(siteConfig.wxQrUrl),
+            autoplay: isVideoMedia(siteConfig.wxQrUrl),
+            loop: isVideoMedia(siteConfig.wxQrUrl),
+            muted: isVideoMedia(siteConfig.wxQrUrl),
+            alt: '共享账号侧边媒体'
+          });
         } else {
           qrBox.style.display = 'none';
+          qrBox.innerHTML = '';
         }
       }
 
-      if (regionQrBox && qrModalImg) {
+      if (regionQrBox) {
         if (siteConfig.regionQrUrl && siteConfig.regionQrUrl.trim()) {
           regionQrBox.style.display = 'inline-flex';
-          qrModalImg.src = siteConfig.regionQrUrl.trim();
-          qrModalImg.style.maxWidth = (Number(siteConfig.regionQrMaxWidth) || 260) + 'px';
+          regionQrBox.innerHTML = renderMediaElement(siteConfig.regionQrUrl.trim(), {
+            maxWidth: siteConfig.regionQrMaxWidth || 260,
+            maxHeight: siteConfig.regionQrMaxHeight || 320,
+            controls: true,
+            alt: '换区弹窗媒体'
+          });
           if (regionQrEmptyTip) regionQrEmptyTip.style.display = 'none';
         } else {
           regionQrBox.style.display = 'none';
+          regionQrBox.innerHTML = '';
           if (regionQrEmptyTip) regionQrEmptyTip.style.display = 'block';
         }
       }
 
-      if (guideImg) {
-        guideImg.src = siteConfig.guideImgUrl ? siteConfig.guideImgUrl.trim() : '';
+      if (guideSlot) {
+        guideSlot.innerHTML = siteConfig.guideImgUrl && siteConfig.guideImgUrl.trim()
+          ? renderMediaElement(siteConfig.guideImgUrl.trim(), {
+              maxWidth: siteConfig.guideImgMaxWidth || 560,
+              maxHeight: siteConfig.guideImgMaxHeight || 520,
+              controls: true,
+              alt: '登录教程'
+            })
+          : '';
       }
+
+      const setPair = (rangeId, numId, val) => {
+        const r = document.getElementById(rangeId);
+        const n = document.getElementById(numId);
+        if (r) r.value = val;
+        if (n) n.value = val;
+      };
 
       const fAlert = document.getElementById('cfgAlertHtml');
       const fTitle = document.getElementById('cfgWxTitle');
       const fDesc = document.getElementById('cfgWxDesc');
-      const fWxH = document.getElementById('cfgWxQrMaxHeight');
-      const fWxHLbl = document.getElementById('wxQrHeightLabel');
-      const fRegW = document.getElementById('cfgRegionQrMaxWidth');
-      const fRegWLbl = document.getElementById('regionQrWidthLabel');
-
       if (fAlert) fAlert.value = siteConfig.alertHtml;
       if (fTitle) fTitle.value = siteConfig.wxTitle;
       if (fDesc) fDesc.value = siteConfig.wxDesc;
-      if (fWxH) fWxH.value = siteConfig.wxQrMaxHeight || 110;
-      if (fWxHLbl) fWxHLbl.textContent = siteConfig.wxQrMaxHeight || 110;
-      if (fRegW) fRegW.value = siteConfig.regionQrMaxWidth || 260;
-      if (fRegWLbl) fRegWLbl.textContent = siteConfig.regionQrMaxWidth || 260;
+
+      setPair('cfgWxQrMaxWidth', 'numWxQrMaxWidth', siteConfig.wxQrMaxWidth || 320);
+      setPair('cfgWxQrMaxHeight', 'numWxQrMaxHeight', siteConfig.wxQrMaxHeight || 110);
+      setPair('cfgRegionQrMaxWidth', 'numRegionQrMaxWidth', siteConfig.regionQrMaxWidth || 260);
+      setPair('cfgRegionQrMaxHeight', 'numRegionQrMaxHeight', siteConfig.regionQrMaxHeight || 320);
+      setPair('cfgGuideImgMaxWidth', 'numGuideImgMaxWidth', siteConfig.guideImgMaxWidth || 560);
+      setPair('cfgGuideImgMaxHeight', 'numGuideImgMaxHeight', siteConfig.guideImgMaxHeight || 520);
 
       renderFaqAdminList();
-      renderAdminPreviewBox('preview-wxQrUrl', siteConfig.wxQrUrl, '暂无图片（点击上方“选择本地图片上传”，自动适应原图宽高比）');
-      renderAdminPreviewBox('preview-regionQrUrl', siteConfig.regionQrUrl, '暂无图片（点击上方“选择本地图片上传”，换区助手点击“扫码直达”自动按原比例展示）');
-      renderAdminPreviewBox('preview-guideImgUrl', siteConfig.guideImgUrl, '暂无教程图片（游客复制账号后不会弹出图片）');
+      renderAdminPreviewBox('preview-wxQrUrl', siteConfig.wxQrUrl, '暂无媒体（点击上方“上传本地图片/视频”，支持调大小）');
+      renderAdminPreviewBox('preview-regionQrUrl', siteConfig.regionQrUrl, '暂无媒体（点击上方“上传本地图片/视频”，支持调大小）');
+      renderAdminPreviewBox('preview-guideImgUrl', siteConfig.guideImgUrl, '暂无教程媒体（游客复制账号后不会弹窗）');
     }
 
     async function initSiteConfig() {
@@ -1896,10 +2035,14 @@
         wxTitle: document.getElementById('cfgWxTitle').value.trim(),
         wxDesc: document.getElementById('cfgWxDesc').value.trim(),
         wxQrUrl: siteConfig.wxQrUrl || '',
-        wxQrMaxHeight: Number(document.getElementById('cfgWxQrMaxHeight').value) || 110,
+        wxQrMaxWidth: Number(document.getElementById('numWxQrMaxWidth').value) || 320,
+        wxQrMaxHeight: Number(document.getElementById('numWxQrMaxHeight').value) || 110,
         regionQrUrl: siteConfig.regionQrUrl || '',
-        regionQrMaxWidth: Number(document.getElementById('cfgRegionQrMaxWidth').value) || 260,
+        regionQrMaxWidth: Number(document.getElementById('numRegionQrMaxWidth').value) || 260,
+        regionQrMaxHeight: Number(document.getElementById('numRegionQrMaxHeight').value) || 320,
         guideImgUrl: siteConfig.guideImgUrl || '',
+        guideImgMaxWidth: Number(document.getElementById('numGuideImgMaxWidth').value) || 560,
+        guideImgMaxHeight: Number(document.getElementById('numGuideImgMaxHeight').value) || 520,
         faqItems: cleanFaqs
       };
       try {
@@ -1912,8 +2055,8 @@
           const data = await res.json();
           applySiteConfigToDom(data.config || payloadConfig);
           try { sessionStorage.setItem('appleToolsAdminPwd', password); } catch (e) {}
-          logAction('保存页面配置', '更新文案、FAQ 与本地上传图片');
-          tip('保存成功！所有配置与 FAQ 已全网生效');
+          logAction('保存页面配置', '更新文案、FAQ 与本地图片/视频尺寸');
+          tip('保存成功！所有配置与媒体尺寸已全网生效');
         } else {
           const err = await res.json().catch(() => ({}));
           tip(err.error || '保存配置失败');
@@ -1926,7 +2069,24 @@
     let blogPosts = [];
     let editingPostId = null;
     let currentPostImgUrl = '';
+    let currentPostMediaMaxWidth = 640;
+    let currentPostMediaMaxHeight = 360;
     let currentPanLinks = [{ name: '', url: '', code: '' }];
+
+    function syncPostMediaSize(axis, rawVal) {
+      const num = Math.max(60, Math.min(1200, Number(rawVal) || 240));
+      if (axis === 'width') currentPostMediaMaxWidth = num;
+      else currentPostMediaMaxHeight = num;
+      const rW = document.getElementById('cfgPostMediaMaxWidth');
+      const nW = document.getElementById('numPostMediaMaxWidth');
+      const rH = document.getElementById('cfgPostMediaMaxHeight');
+      const nH = document.getElementById('numPostMediaMaxHeight');
+      if (rW) rW.value = currentPostMediaMaxWidth;
+      if (nW) nW.value = currentPostMediaMaxWidth;
+      if (rH) rH.value = currentPostMediaMaxHeight;
+      if (nH) nH.value = currentPostMediaMaxHeight;
+      renderAdminPreviewBox('preview-postImg', currentPostImgUrl, '暂无文章媒体');
+    }
 
     function renderPanLinksEditor() {
       const box = document.getElementById('panLinksEditor');
@@ -1958,26 +2118,34 @@
       renderPanLinksEditor();
     }
 
-    async function handlePostImageUpload(inputEl) {
+    async function handlePostMediaUpload(inputEl) {
       const file = inputEl.files && inputEl.files[0];
       if (!file) return;
       try {
-        tip('正在处理文章图片...');
-        const res = await compressImageToDataUrl(file, 1600, 0.88);
-        currentPostImgUrl = res.dataUrl;
-        renderAdminPreviewBox('preview-postImg', currentPostImgUrl, '暂无文章图片');
-        tip(`已加载文章图片（${res.sizeMB}MB · ${res.width}×${res.height}）`);
+        if (file.type.startsWith('video/')) {
+          tip('正在读取文章视频...');
+          const res = await readVideoToDataUrl(file, 12);
+          currentPostImgUrl = res.dataUrl;
+          renderAdminPreviewBox('preview-postImg', currentPostImgUrl, '暂无文章媒体');
+          tip(`已加载文章视频（${res.sizeMB}MB）`);
+        } else {
+          tip('正在处理文章图片...');
+          const res = await compressImageToDataUrl(file, 1600, 0.88);
+          currentPostImgUrl = res.dataUrl;
+          renderAdminPreviewBox('preview-postImg', currentPostImgUrl, '暂无文章媒体');
+          tip(`已加载文章图片（${res.sizeMB}MB · ${res.width}×${res.height}）`);
+        }
       } catch (err) {
-        tip(err.message || '图片处理失败');
+        tip(err.message || '媒体处理失败');
       } finally {
         inputEl.value = '';
       }
     }
 
-    function clearPostImage() {
+    function clearPostMedia() {
       currentPostImgUrl = '';
-      renderAdminPreviewBox('preview-postImg', '', '暂无文章图片（上传后会显示在首页列表缩略图和文章详情顶部）');
-      tip('已清空当前文章图片');
+      renderAdminPreviewBox('preview-postImg', '', '暂无文章媒体');
+      tip('已清空当前文章媒体');
     }
 
     function formatContentHtml(raw) {
@@ -2006,6 +2174,8 @@
     function resetPostForm() {
       editingPostId = null;
       currentPostImgUrl = '';
+      currentPostMediaMaxWidth = 640;
+      currentPostMediaMaxHeight = 360;
       currentPanLinks = [{ name: '', url: '', code: '' }];
       document.getElementById('postTitleInput').value = '';
       document.getElementById('postCatInput').value = '玩机教程';
@@ -2013,7 +2183,9 @@
       document.getElementById('postDescInput').value = '';
       document.getElementById('postContentInput').value = '';
       document.getElementById('postSaveBtn').textContent = '+ 发布 / 更新文章';
-      renderAdminPreviewBox('preview-postImg', '', '暂无文章图片（上传后会显示在首页列表缩略图和文章详情顶部）');
+      syncPostMediaSize('width', 640);
+      syncPostMediaSize('height', 360);
+      renderAdminPreviewBox('preview-postImg', '', '暂无文章媒体');
       renderPanLinksEditor();
     }
 
@@ -2022,6 +2194,8 @@
       if (!target) return;
       editingPostId = target.id;
       currentPostImgUrl = target.imgUrl || '';
+      currentPostMediaMaxWidth = Number(target.mediaMaxWidth) || 640;
+      currentPostMediaMaxHeight = Number(target.mediaMaxHeight) || 360;
       if (Array.isArray(target.panLinks) && target.panLinks.length) {
         currentPanLinks = target.panLinks.map(lk => ({ name: lk.name || '', url: lk.url || '', code: lk.code || '' }));
       } else if (target.panUrl) {
@@ -2035,7 +2209,9 @@
       document.getElementById('postDescInput').value = target.desc || '';
       document.getElementById('postContentInput').value = target.content || '';
       document.getElementById('postSaveBtn').textContent = '✓ 保存修改到草稿';
-      renderAdminPreviewBox('preview-postImg', currentPostImgUrl, '暂无文章图片（上传后会显示在首页列表缩略图和文章详情顶部）');
+      syncPostMediaSize('width', currentPostMediaMaxWidth);
+      syncPostMediaSize('height', currentPostMediaMaxHeight);
+      renderAdminPreviewBox('preview-postImg', currentPostImgUrl, '暂无文章媒体');
       renderPanLinksEditor();
       document.getElementById('postTitleInput').focus();
     }
@@ -2067,6 +2243,8 @@
         desc: desc || title,
         content: content || `<p>${escAttr(desc || title)}</p>`,
         imgUrl: currentPostImgUrl || '',
+        mediaMaxWidth: currentPostMediaMaxWidth,
+        mediaMaxHeight: currentPostMediaMaxHeight,
         panLinks: cleanLinks
       };
 
@@ -2090,11 +2268,12 @@
       }
       box.innerHTML = blogPosts.map(p => {
         const cnt = Array.isArray(p.panLinks) ? p.panLinks.length : (p.panUrl ? 1 : 0);
+        const mediaTag = p.imgUrl ? (isVideoMedia(p.imgUrl) ? '[有视频]' : '[有图]') : '';
         return `
         <div class="edit-item">
           <div style="flex:1;min-width:180px;">
             <b>[${escAttr(p.cat)}]</b> ${escAttr(p.title)}
-            ${p.imgUrl ? '<span style="font-size:11px;color:#2563eb;margin-left:4px;">[有图]</span>' : ''}
+            ${mediaTag ? `<span style="font-size:11px;color:#2563eb;margin-left:4px;">${mediaTag}</span>` : ''}
             ${cnt ? `<span style="font-size:11px;color:#10b981;margin-left:4px;">[${cnt}个网盘]</span>` : ''}
             <span style="font-size:12px;color:var(--text-sub);margin-left:6px;">${escAttr(p.date)}</span>
           </div>
@@ -2119,7 +2298,7 @@
           try { sessionStorage.setItem('appleToolsAdminPwd', password); } catch (e) {}
           renderAdminPosts();
           logAction('同步文章', `共 ${blogPosts.length} 篇`);
-          tip('文章（含图片与多条网盘链接）已同步到博客首页！');
+          tip('文章（含本地图片/视频与尺寸）已同步到博客首页！');
         } else {
           const err = await res.json().catch(() => ({}));
           tip(err.error || '保存文章失败');
@@ -2234,6 +2413,8 @@
       if (modal) {
         modal.classList.remove('show');
         modal.style.display = 'none';
+        const vid = modal.querySelector('video');
+        if (vid) vid.pause();
       }
     }
     function openGuide() {
