@@ -5,16 +5,19 @@ const ALLOWED_ACCOUNT_ORIGINS = new Set([
   'https://id-data.pages.dev'
 ]);
 
-const MAX_ACCOUNT_BODY_BYTES = 256 * 1024;
+const MAX_ACCOUNT_BODY_BYTES = 512 * 1024;
+const MAX_CONFIG_BODY_BYTES = 15 * 1024 * 1024;
+const MAX_SINGLE_IMAGE_CHARS = 14 * 1024 * 1024;
 
 const DEFAULT_SITE_CONFIG = {
   alertHtml: '🔴 <b>重要提醒：</b>使用共享账号必须从 <b>App Store（应用商店）</b> 登录，千万不要在手机【设置 / iCloud】中登录，否则可能导致锁机或隐私泄露！',
   wxTitle: '📱 关注微信公众号：MacOS管家',
   wxDesc: '微信扫一扫或长按识别右侧二维码关注，获取最新可用海外苹果 ID 通知、Mac 精品软件与实用教程，防失联必备！',
-  wxQrUrl: '/wx.jpg',
-  wxQrWidth: 96,
-  wxQrHeight: 96,
-  guideImgUrl: '/1.jpeg'
+  wxQrUrl: '',
+  wxQrMaxHeight: 110,
+  regionQrUrl: '',
+  regionQrMaxWidth: 260,
+  guideImgUrl: ''
 };
 
 function getAccountCorsHeaders(request) {
@@ -61,22 +64,23 @@ function sanitizeAccounts(rawList) {
   });
 }
 
-function clampSize(val, fallback) {
+function clampNum(val, min, max, fallback) {
   const n = Number(val);
   if (!Number.isFinite(n) || n <= 0) return fallback;
-  return Math.min(Math.max(Math.round(n), 40), 600);
+  return Math.min(Math.max(Math.round(n), min), max);
 }
 
 function sanitizeSiteConfig(raw) {
   const obj = raw && typeof raw === 'object' ? raw : {};
   return {
-    alertHtml: typeof obj.alertHtml === 'string' && obj.alertHtml.trim() ? obj.alertHtml.trim().slice(0, 1000) : DEFAULT_SITE_CONFIG.alertHtml,
-    wxTitle: typeof obj.wxTitle === 'string' && obj.wxTitle.trim() ? obj.wxTitle.trim().slice(0, 120) : DEFAULT_SITE_CONFIG.wxTitle,
-    wxDesc: typeof obj.wxDesc === 'string' && obj.wxDesc.trim() ? obj.wxDesc.trim().slice(0, 500) : DEFAULT_SITE_CONFIG.wxDesc,
-    wxQrUrl: typeof obj.wxQrUrl === 'string' ? obj.wxQrUrl.trim().slice(0, 500) : DEFAULT_SITE_CONFIG.wxQrUrl,
-    wxQrWidth: clampSize(obj.wxQrWidth, DEFAULT_SITE_CONFIG.wxQrWidth),
-    wxQrHeight: clampSize(obj.wxQrHeight, DEFAULT_SITE_CONFIG.wxQrHeight),
-    guideImgUrl: typeof obj.guideImgUrl === 'string' ? obj.guideImgUrl.trim().slice(0, 500) : DEFAULT_SITE_CONFIG.guideImgUrl
+    alertHtml: typeof obj.alertHtml === 'string' && obj.alertHtml.trim() ? obj.alertHtml.trim().slice(0, 1500) : DEFAULT_SITE_CONFIG.alertHtml,
+    wxTitle: typeof obj.wxTitle === 'string' && obj.wxTitle.trim() ? obj.wxTitle.trim().slice(0, 150) : DEFAULT_SITE_CONFIG.wxTitle,
+    wxDesc: typeof obj.wxDesc === 'string' && obj.wxDesc.trim() ? obj.wxDesc.trim().slice(0, 600) : DEFAULT_SITE_CONFIG.wxDesc,
+    wxQrUrl: typeof obj.wxQrUrl === 'string' ? obj.wxQrUrl.trim().slice(0, MAX_SINGLE_IMAGE_CHARS) : '',
+    wxQrMaxHeight: clampNum(obj.wxQrMaxHeight, 48, 400, DEFAULT_SITE_CONFIG.wxQrMaxHeight),
+    regionQrUrl: typeof obj.regionQrUrl === 'string' ? obj.regionQrUrl.trim().slice(0, MAX_SINGLE_IMAGE_CHARS) : '',
+    regionQrMaxWidth: clampNum(obj.regionQrMaxWidth, 120, 450, DEFAULT_SITE_CONFIG.regionQrMaxWidth),
+    guideImgUrl: typeof obj.guideImgUrl === 'string' ? obj.guideImgUrl.trim().slice(0, MAX_SINGLE_IMAGE_CHARS) : ''
   };
 }
 
@@ -143,7 +147,11 @@ export default {
           }
           let body;
           try {
-            body = JSON.parse(await request.text());
+            const rawText = await request.text();
+            if (new TextEncoder().encode(rawText).length > MAX_CONFIG_BODY_BYTES) {
+              return new Response(JSON.stringify({ error: '图片总大小超过 10MB 限制，请重新选择图片' }), { status: 413, headers: accHeaders });
+            }
+            body = JSON.parse(rawText);
           } catch (err) {
             return new Response(JSON.stringify({ error: '请求格式错误' }), { status: 400, headers: accHeaders });
           }
