@@ -6,22 +6,21 @@
   <meta name="color-scheme" content="light dark" />
   <link rel="shortcut icon" type="image/x-icon" href="//cdn.cydiaa.com/MacOS管家/favicon.ico" />
   <link rel="apple-touch-icon" href="//cdn.cydiaa.com/MacOS管家/apple-touch-icon.png" />
-  <title>软件茶谈 - 实用软件推荐、玩机教程与共享账号指南</title>
+  <title>软件茶谈 - 优质应用分享、实用教程与共享账号指南</title>
   <style>
     :root {
-      --bg-page: #f4f6f9;
+      --bg-page: #f5f7fa;
       --bg-surface: #ffffff;
       --bg-subtle: #f8fafc;
-      --bg-pill: #f1f5f9;
-      --text-primary: #0f172a;
+      --bg-tag: #f1f5f9;
+      --text-primary: #1e293b;
       --text-secondary: #475569;
-      --text-muted: #64748b;
-      --border-color: #e2e8f0;
-      --accent: #2563eb;
+      --text-muted: #94a3b8;
+      --border-color: #e5e7eb;
+      --accent: #0ea5e9;
+      --accent-primary: #2563eb;
       --accent-hover: #1d4ed8;
-      --accent-soft: rgba(37, 99, 235, 0.1);
-      --success-soft: rgba(16, 185, 129, 0.12);
-      --success-text: #059669;
+      --accent-soft: rgba(14, 165, 233, 0.12);
       --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
       --shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.08);
     }
@@ -30,16 +29,15 @@
       --bg-page: #0b1120;
       --bg-surface: #1e293b;
       --bg-subtle: #0f172a;
-      --bg-pill: #334155;
+      --bg-tag: #334155;
       --text-primary: #f8fafc;
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
       --border-color: #334155;
-      --accent: #3b82f6;
+      --accent: #38bdf8;
+      --accent-primary: #3b82f6;
       --accent-hover: #60a5fa;
-      --accent-soft: rgba(59, 130, 246, 0.18);
-      --success-soft: rgba(16, 185, 129, 0.18);
-      --success-text: #34d399;
+      --accent-soft: rgba(56, 189, 248, 0.16);
       --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.28);
       --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.42);
     }
@@ -52,349 +50,596 @@
       color: var(--text-primary);
       line-height: 1.6;
       min-height: 100vh;
-      transition: background 0.2s ease, color 0.2s ease;
     }
 
     a { color: inherit; text-decoration: none; }
 
+    /* 顶部导航栏 */
     .site-header {
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 120;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-color);
-      box-shadow: var(--shadow-card);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     }
 
     .header-inner {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 12px 16px;
+      height: 64px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+      gap: 18px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-
-    .nav-tabs {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .cat-btn {
-      border: 1px solid transparent;
-      background: var(--bg-pill);
-      color: var(--text-secondary);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .cat-btn:hover { color: var(--accent); border-color: var(--border-color); }
-    .cat-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .cta-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--accent);
-      color: #ffffff;
-      padding: 8px 14px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600;
-      border: none;
-      cursor: pointer;
-      transition: background 0.18s ease;
-    }
-
-    .cta-btn:hover { background: var(--accent-hover); }
-
-    .ghost-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--bg-subtle);
       color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      padding: 7px 12px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-menu::-webkit-scrollbar { display: none; }
+
+    .nav-item {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 13px;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: 8px;
       cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
     }
 
-    .ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .nav-link:hover { color: var(--accent); background: var(--bg-subtle); }
+    .nav-link.active { color: var(--accent); font-weight: 700; }
 
-    .page-shell {
-      max-width: 1120px;
-      margin: 22px auto 56px;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 310px;
-      gap: 22px;
-      align-items: start;
-    }
-
-    .search-panel {
+    .nav-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 150px;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-card);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: var(--shadow-hover);
+      z-index: 200;
+    }
+
+    .nav-item:hover .nav-dropdown { display: block; }
+
+    .nav-dropdown a,
+    .nav-dropdown button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .nav-dropdown a:hover,
+    .nav-dropdown button:hover {
+      background: var(--bg-subtle);
+      color: var(--accent);
+    }
+
+    .header-right {
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
     }
 
-    .search-panel input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--text-primary);
-      font-size: 14.5px;
-      outline: none;
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
     }
 
-    .posts-list {
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .admin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--accent-primary);
+      color: #fff;
+    }
+
+    /* 主体双栏布局 */
+    .main-container {
+      max-width: 1160px;
+      margin: 20px auto 56px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .left-col {
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
 
-    .post-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 20px;
+    /* 顶部 Banner */
+    .hero-banner {
+      position: relative;
+      height: 255px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(120deg, #07132b 0%, #0b234d 48%, #0f3878 100%);
       box-shadow: var(--shadow-card);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-    }
-
-    .post-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-hover);
-      border-color: rgba(37, 99, 235, 0.35);
-    }
-
-    .post-meta {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      padding: 28px 34px;
+      color: #ffffff;
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 78% 50%, rgba(56, 189, 248, 0.24), transparent 58%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 460px;
+    }
+
+    .hero-content h1 {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 1px;
       margin-bottom: 10px;
+      line-height: 1.25;
+    }
+
+    .hero-content p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.85);
+      letter-spacing: 1.2px;
+    }
+
+    .hero-visual {
+      position: relative;
+      z-index: 2;
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-tile {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-tile.main-tile {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      font-size: 38px;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.35), rgba(37, 99, 235, 0.45));
+    }
+
+    /* 三宫格快捷入口 */
+    .quick-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .quick-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .quick-card:hover {
+      background: var(--bg-subtle);
+      transform: translateY(-1px);
+    }
+
+    .quick-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+    }
+
+    .quick-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .quick-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 文章列表（左图右文横排卡片） */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .feed-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .feed-card:hover {
+      box-shadow: var(--shadow-hover);
+      border-color: rgba(14, 165, 233, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .feed-thumb-box {
+      position: relative;
+      width: 196px;
+      min-width: 196px;
+      height: 132px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .feed-thumb-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .feed-thumb-placeholder {
+      font-size: 32px;
+      color: var(--text-muted);
+    }
+
+    .feed-thumb-box img,
+    .feed-thumb-box video {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .feed-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .feed-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .feed-title:hover { color: var(--accent); }
+
+    .feed-pin-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ea580c;
+      background: rgba(234, 88, 12, 0.12);
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+
+    .feed-excerpt {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 14px;
+      line-height: 1.65;
+    }
+
+    .feed-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
       font-size: 12.5px;
       color: var(--text-muted);
     }
 
-    .cat-tag {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 700;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-    }
-
-    .dl-badge {
-      background: var(--success-soft);
-      color: var(--success-text);
-      font-weight: 600;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-    }
-
-    .post-title {
-      font-size: 19px;
-      font-weight: 800;
-      margin-bottom: 8px;
-      cursor: pointer;
-      color: var(--text-primary);
-    }
-
-    .post-title:hover { color: var(--accent); }
-
-    .post-desc {
-      font-size: 14px;
-      color: var(--text-secondary);
-      margin-bottom: 14px;
-    }
-
-    .post-media-wrap {
-      margin-bottom: 14px;
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      padding: 8px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .post-media-wrap img,
-    .post-media-wrap video {
-      border-radius: 8px;
-      display: block;
-      object-fit: contain;
-    }
-
-    .post-footer {
+    .feed-meta-left {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 16px;
       flex-wrap: wrap;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border-color);
     }
 
-    .read-more-btn {
-      background: var(--bg-pill);
-      color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      padding: 7px 14px;
-      border-radius: 9px;
+    .read-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .read-more-btn:hover {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
+    .read-link-btn:hover { text-decoration: underline; }
 
-    .sidebar {
+    /* 右侧边栏 */
+    .right-sidebar {
       display: flex;
       flex-direction: column;
       gap: 16px;
       position: sticky;
-      top: 74px;
+      top: 80px;
     }
 
-    .side-card {
+    .side-box {
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
-      border-radius: 16px;
+      border-radius: 12px;
       padding: 18px;
       box-shadow: var(--shadow-card);
     }
 
-    .side-card h3 {
-      font-size: 15px;
-      font-weight: 800;
-      margin-bottom: 12px;
+    .search-box {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      align-items: stretch;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg-surface);
     }
 
-    .quick-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    body.dark .search-box { border-color: var(--border-color); }
+
+    .search-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      background: transparent;
     }
 
-    .quick-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
+    .search-submit-btn {
+      background: #1d9bf0;
+      color: #ffffff;
+      border: none;
+      padding: 0 16px;
       font-size: 13.5px;
       font-weight: 600;
-      transition: border-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
     }
 
-    .quick-link:hover { border-color: var(--accent); color: var(--accent); }
+    .search-submit-btn:hover { background: #0284c7; }
 
-    .wx-side-media {
-      margin-top: 12px;
+    .side-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .notice-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .notice-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .notice-item:hover { color: var(--accent); }
+
+    .notice-num {
+      color: #1d9bf0;
+      font-weight: 700;
+      font-style: italic;
+      flex-shrink: 0;
+    }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tag-pill {
+      background: var(--bg-tag);
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .tag-pill:hover,
+    .tag-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .wx-box-media {
+      margin-top: 10px;
       padding: 8px;
-      border-radius: 10px;
+      border-radius: 8px;
       background: var(--bg-subtle);
       border: 1px solid var(--border-color);
       display: flex;
       justify-content: center;
-      align-items: center;
     }
 
-    .wx-side-media img,
-    .wx-side-media video {
+    .wx-box-media img,
+    .wx-box-media video {
+      object-fit: contain;
       border-radius: 6px;
       display: block;
-      object-fit: contain;
     }
 
-    .empty-box {
+    .empty-state {
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 40px 20px;
+      border-radius: 12px;
+      padding: 36px 20px;
       text-align: center;
       color: var(--text-muted);
       font-size: 14px;
     }
 
-    .article-mask {
+    /* 详情弹窗 */
+    .modal-mask {
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(3px);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 500;
-      padding: 18px;
+      padding: 16px;
     }
 
-    .article-mask.show { display: flex; }
+    .modal-mask.show { display: flex; }
 
-    .article-dialog {
+    .modal-card {
       width: 100%;
       max-width: 780px;
       max-height: 88vh;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
-      border-radius: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      border-radius: 14px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
     }
 
-    .article-dialog-head {
+    .modal-head {
       padding: 16px 20px;
       border-bottom: 1px solid var(--border-color);
       display: flex;
@@ -403,109 +648,152 @@
       gap: 12px;
     }
 
-    .article-dialog-head h2 {
+    .modal-head h2 {
       font-size: 19px;
       font-weight: 800;
       line-height: 1.4;
     }
 
-    .close-dialog-btn {
+    .modal-close {
       width: 32px;
       height: 32px;
-      border-radius: 9px;
+      border-radius: 8px;
       border: 1px solid var(--border-color);
       background: var(--bg-subtle);
       color: var(--text-secondary);
-      font-size: 17px;
+      font-size: 16px;
       cursor: pointer;
       flex-shrink: 0;
     }
 
-    .article-dialog-body {
+    .modal-body {
       padding: 20px;
       overflow-y: auto;
       font-size: 14.5px;
       color: var(--text-secondary);
     }
 
-    .article-dialog-body p { margin-bottom: 12px; }
+    .modal-body p { margin-bottom: 12px; }
 
-    .article-detail-media {
-      margin: 14px 0 18px;
+    .modal-media-box {
+      margin: 12px 0 18px;
       padding: 10px;
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--bg-subtle);
       border: 1px solid var(--border-color);
       display: flex;
       justify-content: center;
-      align-items: center;
     }
 
-    .article-detail-media img,
-    .article-detail-media video {
+    .modal-media-box img,
+    .modal-media-box video {
+      object-fit: contain;
       border-radius: 8px;
       display: block;
-      object-fit: contain;
     }
 
-    .pan-box {
+    .download-panel {
       margin-top: 18px;
       padding: 14px;
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--bg-subtle);
       border: 1px solid var(--border-color);
     }
 
-    .pan-box h4 {
+    .download-panel h4 {
       font-size: 14px;
       font-weight: 700;
-      margin-bottom: 10px;
       color: var(--text-primary);
+      margin-bottom: 10px;
     }
 
-    .pan-item {
+    .download-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 8px;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
       margin-bottom: 8px;
     }
 
-    .pan-item:last-child { margin-bottom: 0; }
+    .download-row:last-child { margin-bottom: 0; }
 
-    .pan-actions {
-      display: flex;
+    .btn-sm-blue {
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 4px;
+      background: #1d9bf0;
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-sm-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .toast {
       position: fixed;
-      bottom: 32px;
+      bottom: 30px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.92);
       color: #ffffff;
-      padding: 10px 20px;
+      padding: 9px 18px;
       border-radius: 999px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       display: none;
       z-index: 900;
     }
 
-    @media (max-width: 900px) {
-      .page-shell {
+    @media (max-width: 920px) {
+      .main-container {
         grid-template-columns: 1fr;
       }
-      .sidebar {
+      .right-sidebar {
         position: static;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .hero-banner {
+        height: auto;
+        padding: 22px 20px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .hero-content h1 { font-size: 24px; }
+      .hero-visual { margin-left: 0; }
+      .quick-strip { grid-template-columns: 1fr; }
+      .feed-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+      }
+      .feed-thumb-box {
+        width: 100%;
+        min-width: 0;
+        height: 170px;
       }
     }
   </style>
@@ -513,83 +801,152 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="/">
-        <span>🍵</span>
+      <a class="brand" href="/" onclick="resetFilters(event)">
+        <span class="brand-badge">🍵</span>
         <span>软件茶谈</span>
       </a>
 
-      <nav class="nav-tabs" id="catTabs">
-        <button type="button" class="cat-btn active" data-cat="全部推荐" onclick="selectCategory('全部推荐')">全部推荐</button>
-        <button type="button" class="cat-btn" data-cat="PC软件" onclick="selectCategory('PC软件')">PC软件</button>
-        <button type="button" class="cat-btn" data-cat="Mac精选" onclick="selectCategory('Mac精选')">Mac精选</button>
-        <button type="button" class="cat-btn" data-cat="玩机教程" onclick="selectCategory('玩机教程')">玩机教程</button>
+      <nav class="nav-menu" id="topNavMenu">
+        <div class="nav-item">
+          <button type="button" class="nav-link active" data-cat="全部推荐" onclick="selectCategory('全部推荐')">首页</button>
+        </div>
+        <div class="nav-item">
+          <button type="button" class="nav-link" data-cat="PC软件" onclick="selectCategory('PC软件')">PC软件 ▾</button>
+          <div class="nav-dropdown">
+            <button type="button" onclick="selectCategoryAndKeyword('PC软件', '系统')">系统工具</button>
+            <button type="button" onclick="selectCategoryAndKeyword('PC软件', '办公')">办公效率</button>
+          </div>
+        </div>
+        <div class="nav-item">
+          <button type="button" class="nav-link" data-cat="Mac精选" onclick="selectCategory('Mac精选')">Mac精选 ▾</button>
+          <div class="nav-dropdown">
+            <button type="button" onclick="selectCategoryAndKeyword('Mac精选', '效率')">效率神器</button>
+            <button type="button" onclick="selectCategoryAndKeyword('Mac精选', '截图')">影音截图</button>
+          </div>
+        </div>
+        <div class="nav-item">
+          <button type="button" class="nav-link" data-cat="玩机教程" onclick="selectCategory('玩机教程')">玩机教程 ▾</button>
+          <div class="nav-dropdown">
+            <a href="/apple-tools">共享账号 &amp; 换区</a>
+            <button type="button" onclick="selectCategoryAndKeyword('玩机教程', '教程')">使用指南</button>
+          </div>
+        </div>
+        <div class="nav-item">
+          <a class="nav-link" href="/apple-tools">共享账号</a>
+        </div>
       </nav>
 
-      <div class="header-actions">
-        <a class="cta-btn" href="/apple-tools">🔑 共享账号 &amp; 换区</a>
-        <a class="ghost-btn" id="adminHeaderBtn" href="/apple-tools#admin" style="display:none;">⚙️ 管理后台</a>
-        <button type="button" class="ghost-btn" id="themeBtn" onclick="toggleTheme()" title="切换浅色/深色模式">🌙</button>
+      <div class="header-right">
+        <a class="admin-pill" id="adminHeaderBtn" href="/apple-tools#admin" style="display:none;">⚙️ 管理后台</a>
+        <button type="button" class="icon-btn" onclick="focusSidebarSearch()" title="搜索">🔍</button>
+        <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="切换深色/浅色">🌙</button>
       </div>
     </div>
   </header>
 
-  <main class="page-shell">
-    <div>
-      <div class="search-panel">
-        <span>🔍</span>
-        <input type="text" id="postSearchInput" placeholder="搜索软件名称、教程关键词或简介..." oninput="renderPosts()" />
-      </div>
-      <div class="posts-list" id="postsList">
-        <div class="empty-box">正在加载文章列表...</div>
-      </div>
+  <main class="main-container">
+    <div class="left-col">
+      <!-- 顶部 Banner -->
+      <section class="hero-banner" id="heroBanner">
+        <div class="hero-content">
+          <h1 id="heroTitle">优质应用分享</h1>
+          <p id="heroSubtitle">PC软件 · MAC精选 · 玩机教程 · 共享账号</p>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-tile">💻</div>
+          <div class="hero-tile main-tile">🚀</div>
+          <div class="hero-tile">📱</div>
+        </div>
+      </section>
+
+      <!-- 三宫格快捷入口 -->
+      <section class="quick-strip">
+        <div class="quick-card" onclick="selectCategory('玩机教程')">
+          <div class="quick-icon">🧰</div>
+          <div>
+            <div class="quick-title">实用工具</div>
+            <div class="quick-sub">效率神器与玩机指南</div>
+          </div>
+        </div>
+        <a class="quick-card" href="/apple-tools">
+          <div class="quick-icon">🔑</div>
+          <div>
+            <div class="quick-title">共享账号</div>
+            <div class="quick-sub">海外 ID 状态与换区</div>
+          </div>
+        </a>
+        <div class="quick-card" onclick="selectCategory('Mac精选')">
+          <div class="quick-icon">🖥️</div>
+          <div>
+            <div class="quick-title">Mac &amp; PC</div>
+            <div class="quick-sub">精选纯净软件合集</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 文章列表 -->
+      <section class="feed-list" id="postsList">
+        <div class="empty-state">正在加载内容...</div>
+      </section>
     </div>
 
-    <aside class="sidebar">
-      <div class="side-card">
-        <h3>🚀 站内快捷工具</h3>
-        <div class="quick-list">
-          <a class="quick-link" href="/apple-tools#accounts">
-            <span>🔑 海外共享 Apple ID</span>
-            <span>→</span>
-          </a>
-          <a class="quick-link" href="/apple-tools#region">
-            <span>🌍 App Store 换区助手</span>
-            <span>→</span>
-          </a>
-          <a class="quick-link" href="/apple-tools#check">
-            <span>🔍 Apple 账号批量检测</span>
-            <span>→</span>
-          </a>
-        </div>
+    <aside class="right-sidebar">
+      <!-- 右侧搜索框 -->
+      <div class="side-box">
+        <form class="search-box" onsubmit="event.preventDefault(); renderPosts();">
+          <input type="text" id="postSearchInput" placeholder="输入关键词搜索..." oninput="renderPosts()" />
+          <button type="submit" class="search-submit-btn">搜索</button>
+        </form>
       </div>
 
-      <div class="side-card">
-        <h3 id="sideWxTitle">📱 关注微信公众号：MacOS管家</h3>
-        <p id="sideWxDesc" style="font-size:13px;color:var(--text-secondary);">
+      <!-- 本站公告 -->
+      <div class="side-box">
+        <div class="side-heading">本站公告</div>
+        <ul class="notice-list" id="noticeList"></ul>
+      </div>
+
+      <!-- 热门标签 -->
+      <div class="side-box">
+        <div class="side-heading">热门标签</div>
+        <div class="tag-cloud" id="tagCloud"></div>
+      </div>
+
+      <!-- 公众号 / 侧栏媒体 -->
+      <div class="side-box">
+        <div class="side-heading" id="sideWxTitle">📱 关注微信公众号：MacOS管家</div>
+        <p id="sideWxDesc" style="font-size:12.5px;color:var(--text-secondary);">
           微信扫一扫或长按识别关注，获取最新可用海外苹果 ID 通知、Mac 精品软件与实用教程，防失联必备！
         </p>
-        <div class="wx-side-media" id="sideWxMedia" style="display:none;"></div>
+        <div class="wx-box-media" id="sideWxMedia" style="display:none;"></div>
       </div>
     </aside>
   </main>
 
-  <div class="article-mask" id="articleModal" onclick="if(event.target===this) closeArticleModal()">
-    <div class="article-dialog">
-      <div class="article-dialog-head">
+  <!-- 文章详情弹窗 -->
+  <div class="modal-mask" id="articleModal" onclick="if(event.target===this) closeArticleModal()">
+    <div class="modal-card">
+      <div class="modal-head">
         <div>
-          <div id="modalPostMeta" class="post-meta" style="margin-bottom:6px;"></div>
+          <div id="modalPostMeta" style="display:flex;gap:10px;align-items:center;font-size:12px;color:var(--text-muted);margin-bottom:6px;"></div>
           <h2 id="modalPostTitle"></h2>
         </div>
-        <button type="button" class="close-dialog-btn" onclick="closeArticleModal()" title="关闭">✕</button>
+        <button type="button" class="modal-close" onclick="closeArticleModal()" title="关闭">✕</button>
       </div>
-      <div class="article-dialog-body" id="modalPostBody"></div>
+      <div class="modal-body" id="modalPostBody"></div>
     </div>
   </div>
 
   <div class="toast" id="toast">已复制</div>
 
   <script>
+    const DEFAULT_TAGS = [
+      'Mac精选', 'PC软件', '玩机教程', '效率工具', '系统优化',
+      '视频剪辑', '浏览器', '压缩解压', '办公软件', '共享账号',
+      '换区指南', '实用工具'
+    ];
+
     let currentCat = '全部推荐';
+    let currentTag = '';
     let allPosts = [];
     let toastTimer = null;
 
@@ -674,6 +1031,12 @@
         .replace(/"/g, '&quot;');
     }
 
+    function stripHtmlToText(html) {
+      const div = document.createElement('div');
+      div.innerHTML = String(html || '');
+      return (div.textContent || div.innerText || '').trim();
+    }
+
     function isVideoSrc(src) {
       const s = String(src || '').trim();
       if (!s) return false;
@@ -696,12 +1059,87 @@
       return `<img src="${escHtml(clean)}" alt="${escHtml(alt)}" style="${styles}" loading="lazy" />`;
     }
 
+    function focusSidebarSearch() {
+      const input = document.getElementById('postSearchInput');
+      if (input) {
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => input.focus(), 200);
+      }
+    }
+
+    function updateNavActive() {
+      document.querySelectorAll('#topNavMenu .nav-link[data-cat]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cat === currentCat);
+      });
+    }
+
+    function resetFilters(e) {
+      if (e) e.preventDefault();
+      currentCat = '全部推荐';
+      currentTag = '';
+      const input = document.getElementById('postSearchInput');
+      if (input) input.value = '';
+      updateNavActive();
+      renderTagCloud();
+      renderPosts();
+    }
+
     function selectCategory(cat) {
       currentCat = cat;
-      document.querySelectorAll('#catTabs .cat-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.cat === cat);
-      });
+      currentTag = '';
+      updateNavActive();
+      renderTagCloud();
       renderPosts();
+    }
+
+    function selectCategoryAndKeyword(cat, kw) {
+      currentCat = cat;
+      currentTag = '';
+      const input = document.getElementById('postSearchInput');
+      if (input) input.value = kw || '';
+      updateNavActive();
+      renderTagCloud();
+      renderPosts();
+    }
+
+    function toggleTagFilter(tag) {
+      currentTag = currentTag === tag ? '' : tag;
+      renderTagCloud();
+      renderPosts();
+    }
+
+    function renderTagCloud() {
+      const cloud = document.getElementById('tagCloud');
+      if (!cloud) return;
+      const dynamicTags = allPosts.map(p => p.cat).filter(Boolean);
+      const tags = Array.from(new Set([...DEFAULT_TAGS, ...dynamicTags])).slice(0, 16);
+
+      cloud.innerHTML = tags.map(t => {
+        const activeClass = currentTag === t ? 'active' : '';
+        return `<span class="tag-pill ${activeClass}" onclick="toggleTagFilter('${escHtml(t)}')">${escHtml(t)}</span>`;
+      }).join('');
+    }
+
+    function renderNotices() {
+      const list = document.getElementById('noticeList');
+      if (!list) return;
+      const items = allPosts.slice(0, 4).map((p, idx) => ({
+        num: `${idx + 1}.`,
+        title: p.title,
+        id: p.id
+      }));
+
+      if (!items.length) {
+        list.innerHTML = `<li class="notice-item"><span class="notice-num">1.</span><span>使用共享账号请仅在 App Store 登录</span></li>`;
+        return;
+      }
+
+      list.innerHTML = items.map(it => `
+        <li class="notice-item" onclick="openArticleModal(${Number(it.id)})">
+          <span class="notice-num">${escHtml(it.num)}</span>
+          <span>${escHtml(it.title)}</span>
+        </li>
+      `).join('');
     }
 
     function renderPosts() {
@@ -711,42 +1149,62 @@
       const filtered = allPosts.filter(p => {
         if (!p || !p.title) return false;
         if (currentCat !== '全部推荐' && (p.cat || '玩机教程') !== currentCat) return false;
+        if (currentTag) {
+          const hayTag = `${p.cat || ''} ${p.title || ''} ${p.desc || ''}`.toLowerCase();
+          if (!hayTag.includes(currentTag.toLowerCase())) return false;
+        }
         if (kw) {
-          const hay = `${p.title || ''} ${p.desc || ''} ${p.cat || ''}`.toLowerCase();
+          const plainContent = stripHtmlToText(p.content);
+          const hay = `${p.title || ''} ${p.desc || ''} ${p.cat || ''} ${plainContent}`.toLowerCase();
           if (!hay.includes(kw)) return false;
         }
         return true;
       });
 
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty-box">没有找到匹配的文章，试试切换分类或清空搜索词</div>`;
+        listEl.innerHTML = `<div class="empty-state">没有找到匹配的文章，试试切换分类或清空搜索关键词</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(p => {
+      listEl.innerHTML = filtered.map((p, i) => {
         const links = Array.isArray(p.panLinks) ? p.panLinks : [];
-        const mediaHtml = p.imgUrl
-          ? `<div class="post-media-wrap">${renderMediaHtml(p.imgUrl, {
-              maxWidth: p.mediaMaxWidth || 640,
-              maxHeight: p.mediaMaxHeight || 360,
-              controls: isVideoSrc(p.imgUrl),
+        const excerpt = p.desc || stripHtmlToText(p.content) || '点击查看详细内容与下载说明。';
+        const viewsCount = 120 + ((Number(p.id) || (i + 1) * 17) % 380);
+        const catLabel = escHtml(p.cat || '玩机教程');
+
+        const thumbInner = p.imgUrl
+          ? renderMediaHtml(p.imgUrl, {
+              maxWidth: 184,
+              maxHeight: 120,
+              controls: false,
+              autoplay: false,
+              loop: false,
+              muted: true,
               alt: p.title
-            })}</div>`
-          : '';
+            })
+          : `<div class="feed-thumb-placeholder">📄</div>`;
 
         return `
-          <article class="post-card">
-            <div class="post-meta">
-              <span class="cat-tag">${escHtml(p.cat || '玩机教程')}</span>
-              ${links.length ? `<span class="dl-badge">📦 ${links.length} 个下载/跳转链接</span>` : ''}
-              <span>更新于 ${escHtml(p.date || '')}</span>
+          <article class="feed-card">
+            <div class="feed-thumb-box" onclick="openArticleModal(${Number(p.id)})">
+              <span class="feed-thumb-badge">${catLabel}</span>
+              ${thumbInner}
             </div>
-            <h2 class="post-title" onclick="openArticleModal(${Number(p.id)})">${escHtml(p.title)}</h2>
-            <p class="post-desc">${escHtml(p.desc || '')}</p>
-            ${mediaHtml}
-            <div class="post-footer">
-              <span style="font-size:12.5px;color:var(--text-muted);">点击查看完整说明与可用链接</span>
-              <button type="button" class="read-more-btn" onclick="openArticleModal(${Number(p.id)})">阅读全文 →</button>
+            <div class="feed-body">
+              <h2 class="feed-title" onclick="openArticleModal(${Number(p.id)})">
+                ${i === 0 ? `<span class="feed-pin-tag">推荐</span>` : ''}
+                <span>${escHtml(p.title)}</span>
+              </h2>
+              <p class="feed-excerpt">${escHtml(excerpt)}</p>
+              <div class="feed-meta">
+                <div class="feed-meta-left">
+                  <span>👤 软件茶谈</span>
+                  <span>🕒 ${escHtml(p.date || '')}</span>
+                  <span>💬 ${viewsCount}</span>
+                  ${links.length ? `<span>📦 ${links.length} 个链接</span>` : ''}
+                </div>
+                <button type="button" class="read-link-btn" onclick="openArticleModal(${Number(p.id)})">查看详情 →</button>
+              </div>
             </div>
           </article>
         `;
@@ -758,15 +1216,16 @@
       if (!post) return;
 
       document.getElementById('modalPostMeta').innerHTML = `
-        <span class="cat-tag">${escHtml(post.cat || '玩机教程')}</span>
-        <span>发布日期：${escHtml(post.date || '')}</span>
+        <span>分类：${escHtml(post.cat || '玩机教程')}</span>
+        <span>·</span>
+        <span>发布时间：${escHtml(post.date || '')}</span>
       `;
       document.getElementById('modalPostTitle').textContent = post.title || '';
 
       const mediaBlock = post.imgUrl
-        ? `<div class="article-detail-media">${renderMediaHtml(post.imgUrl, {
-            maxWidth: post.mediaMaxWidth || 700,
-            maxHeight: post.mediaMaxHeight || 460,
+        ? `<div class="modal-media-box">${renderMediaHtml(post.imgUrl, {
+            maxWidth: post.mediaMaxWidth || 680,
+            maxHeight: post.mediaMaxHeight || 440,
             controls: true,
             alt: post.title
           })}</div>`
@@ -775,23 +1234,23 @@
       const links = Array.isArray(post.panLinks) ? post.panLinks : [];
       const linksBlock = links.length
         ? `
-          <div class="pan-box">
-            <h4>📦 相关下载与入口</h4>
+          <div class="download-panel">
+            <h4>📦 相关下载与跳转链接</h4>
             ${links.map(lk => {
               const safeUrl = escHtml(lk.url || '');
               const isInternal = String(lk.url || '').startsWith('/');
               const codeBtn = lk.code
-                ? `<button type="button" class="ghost-btn" onclick="copyText('${escHtml(lk.code)}', '已复制提取码：${escHtml(lk.code)}')">复制提取码：${escHtml(lk.code)}</button>`
+                ? `<button type="button" class="btn-sm-ghost" onclick="copyText('${escHtml(lk.code)}', '已复制提取码：${escHtml(lk.code)}')">复制提取码：${escHtml(lk.code)}</button>`
                 : '';
-              const openLink = isInternal
-                ? `<a class="cta-btn" href="${safeUrl}">立即前往 →</a>`
-                : `<a class="cta-btn" href="${safeUrl}" target="_blank" rel="noopener noreferrer">打开链接 ↗</a>`;
+              const openBtn = isInternal
+                ? `<a class="btn-sm-blue" href="${safeUrl}">立即前往 →</a>`
+                : `<a class="btn-sm-blue" href="${safeUrl}" target="_blank" rel="noopener noreferrer">打开链接 ↗</a>`;
               return `
-                <div class="pan-item">
+                <div class="download-row">
                   <strong>${escHtml(lk.name || '资源下载')}</strong>
-                  <div class="pan-actions">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     ${codeBtn}
-                    ${openLink}
+                    ${openBtn}
                   </div>
                 </div>
               `;
@@ -832,7 +1291,7 @@
         if (cfg.wxQrUrl && cfg.wxQrUrl.trim()) {
           mediaBox.style.display = 'flex';
           mediaBox.innerHTML = renderMediaHtml(cfg.wxQrUrl.trim(), {
-            maxWidth: cfg.wxQrMaxWidth || 260,
+            maxWidth: cfg.wxQrMaxWidth || 250,
             maxHeight: cfg.wxQrMaxHeight || 120,
             controls: isVideoSrc(cfg.wxQrUrl),
             autoplay: isVideoSrc(cfg.wxQrUrl),
@@ -857,13 +1316,15 @@
       } catch (e) {
         allPosts = [];
       }
+      renderNotices();
+      renderTagCloud();
       renderPosts();
     }
 
     (function checkLoginParam() {
       const params = new URLSearchParams(window.location.search);
       if (params.get('login') === '1') {
-        showToast('请先前往「共享账号 & 换区」完成登录或注册');
+        showToast('请先前往「共享账号」完成登录或注册');
       }
     })();
 
