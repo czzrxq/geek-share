@@ -2,356 +2,2180 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>软件茶谈 - 实用软件、系统镜像与效率工具分享</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="shortcut icon" type="image/x-icon" href="//cdn.cydiaa.com/MacOS管家/favicon.ico" />
+  <link rel="apple-touch-icon" href="//cdn.cydiaa.com/MacOS管家/apple-touch-icon.png" />
+  <title>软件茶谈 - 优质应用分享、实用教程与共享账号指南</title>
   <style>
     :root {
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #1f2937;
-      --sub: #6b7280;
-      --primary: #2563eb;
-      --border: #e5e7eb;
-      --tag-bg: #eff6ff;
+      --bg-page: #f5f7fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-tag: #f1f5f9;
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border-color: #e5e7eb;
+      --accent: #0ea5e9;
+      --accent-primary: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(14, 165, 233, 0.12);
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --custom-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --custom-bg-image: none;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body.dark {
+      --bg-page: #0b1120;
+      --bg-surface: #1e293b;
+      --bg-subtle: #0f172a;
+      --bg-tag: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --accent: #38bdf8;
+      --accent-primary: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.28);
+      --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: var(--custom-font);
+      background-color: var(--bg-page);
+      background-image: var(--custom-bg-image);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text-primary);
       line-height: 1.6;
+      min-height: 100vh;
     }
+
     a { color: inherit; text-decoration: none; }
-    .header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
+
+    .site-header {
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 120;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     }
+
     .header-inner {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 0 16px;
-      height: 60px;
+      min-height: 64px;
+      padding: 8px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
+      flex-wrap: wrap;
     }
-    .logo {
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       font-size: 20px;
       font-weight: 800;
-      color: var(--primary);
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .brand-media-slot {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-media-slot img,
+    .brand-media-slot video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+
+    .nav-item { position: relative; flex-shrink: 0; }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .nav-link:hover { color: var(--accent); background: var(--bg-subtle); }
+    .nav-link.active { color: var(--accent); font-weight: 700; }
+
+    .nav-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 160px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: var(--shadow-hover);
+      z-index: 200;
+    }
+
+    .nav-item:hover .nav-dropdown { display: block; }
+
+    .nav-dropdown a,
+    .nav-dropdown button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .nav-dropdown a:hover,
+    .nav-dropdown button:hover {
+      background: var(--bg-subtle);
+      color: var(--accent);
+    }
+
+    .header-right {
       display: flex;
       align-items: center;
       gap: 8px;
-      white-space: nowrap;
+      flex-wrap: wrap;
+      flex-shrink: 0;
     }
-    .nav {
-      display: flex;
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .lang-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lang-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .auth-btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent-primary);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .auth-btn:hover { background: var(--accent-hover); }
+
+    .user-chip {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
       align-items: center;
       gap: 6px;
-      overflow-x: auto;
     }
-    .nav-item {
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-      white-space: nowrap;
+
+    .mini-logout-btn {
       border: none;
       background: transparent;
+      color: #ef4444;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .nav-item:hover, .nav-item.active {
-      background: var(--tag-bg);
-      color: var(--primary);
+
+    /* 后台管理面板（仅 #admin 且解锁后显示） */
+    .admin-panel {
+      max-width: 1180px;
+      margin: 18px auto 0;
+      padding: 0 16px;
+      display: none;
     }
-    .nav-tool-btn {
-      background: var(--primary);
-      color: #fff !important;
-      padding: 6px 14px;
+
+    .admin-panel.show { display: block; }
+
+    .admin-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow-hover);
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
+      width: 100%;
+      padding: 8px 10px;
       border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
       font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
+      font-family: inherit;
     }
-    .container {
-      max-width: 1140px;
-      margin: 20px auto;
+
+    .field-row-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-editor-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    .nav-menu-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .nav-sub-list {
+      margin-top: 8px;
+      padding-left: 14px;
+      border-left: 2px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-danger-sm {
+      background: rgba(239, 68, 68, 0.12);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .admin-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .main-container {
+      max-width: 1180px;
+      margin: 20px auto 56px;
       padding: 0 16px;
       display: grid;
-      grid-template-columns: 1fr 300px;
+      grid-template-columns: minmax(0, 1fr) 300px;
       gap: 20px;
+      align-items: start;
     }
-    .search-bar {
-      background: var(--card);
-      padding: 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
+
+    .left-col {
       display: flex;
-      gap: 10px;
+      flex-direction: column;
+      gap: 16px;
     }
-    .search-bar input {
-      flex: 1;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
+
+    .hero-banner {
+      position: relative;
+      height: 255px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(120deg, #07132b 0%, #0b234d 48%, #0f3878 100%);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      padding: 28px 34px;
+      color: #ffffff;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 480px;
+    }
+
+    .hero-content h1 {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
+
+    .hero-content p {
       font-size: 14px;
-      outline: none;
+      color: rgba(255, 255, 255, 0.88);
+      letter-spacing: 1px;
     }
-    .post-list {
+
+    .hero-visual {
+      position: relative;
+      z-index: 2;
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-tile {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .hero-tile.main-tile {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      font-size: 38px;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.35), rgba(37, 99, 235, 0.45));
+    }
+
+    .quick-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .quick-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .quick-card:hover { background: var(--bg-subtle); }
+
+    .quick-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+    }
+
+    .quick-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .quick-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .feed-list {
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-    .post-card {
-      background: var(--card);
-      border: 1px solid var(--border);
+
+    .feed-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 18px;
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-    .post-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.05);
-    }
-    .post-meta {
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--sub);
-      margin-bottom: 8px;
+      gap: 22px;
     }
-    .badge {
-      background: var(--tag-bg);
-      color: var(--primary);
-      padding: 2px 8px;
-      border-radius: 6px;
+
+    .feed-card:hover {
+      box-shadow: var(--shadow-hover);
+      border-color: rgba(14, 165, 233, 0.35);
+    }
+
+    .feed-thumb-box {
+      position: relative;
+      width: 196px;
+      min-width: 196px;
+      height: 132px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .feed-thumb-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 11px;
       font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
     }
-    .post-title {
-      font-size: 17px;
+
+    .feed-thumb-box img,
+    .feed-thumb-box video {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .feed-body { flex: 1; min-width: 0; }
+
+    .feed-title {
+      font-size: 18px;
       font-weight: 700;
+      color: var(--text-primary);
       margin-bottom: 8px;
-      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .post-desc {
-      font-size: 14px;
-      color: var(--sub);
-      line-height: 1.65;
+
+    .feed-title:hover { color: var(--accent); }
+
+    .feed-pin-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ea580c;
+      background: rgba(234, 88, 12, 0.12);
+      padding: 1px 7px;
+      border-radius: 4px;
     }
-    .sidebar {
+
+    .feed-excerpt {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .feed-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .feed-meta-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+    .read-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .right-sidebar {
       display: flex;
       flex-direction: column;
       gap: 16px;
+      position: sticky;
+      top: 80px;
     }
-    .widget {
-      background: var(--card);
-      border: 1px solid var(--border);
+
+    .side-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
     }
-    .widget-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    .quick-links {
+
+    .search-box {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: stretch;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg-surface);
     }
-    .quick-link {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      background: #f9fafb;
-      border-radius: 8px;
+
+    body.dark .search-box { border-color: var(--border-color); }
+
+    .search-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      background: transparent;
+    }
+
+    .search-submit-btn {
+      background: #1d9bf0;
+      color: #ffffff;
+      border: none;
+      padding: 0 16px;
       font-size: 13.5px;
       font-weight: 600;
+      cursor: pointer;
     }
-    .quick-link:hover {
-      background: var(--tag-bg);
-      color: var(--primary);
+
+    .side-heading { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; }
+
+    .notice-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+    .notice-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
     }
+
+    .notice-item:hover { color: var(--accent); }
+    .notice-num { color: #1d9bf0; font-weight: 700; font-style: italic; flex-shrink: 0; }
+
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .tag-pill {
+      background: var(--bg-tag);
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .tag-pill:hover,
+    .tag-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .wx-box-media {
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      display: flex;
+      justify-content: center;
+    }
+
+    .wx-box-media img,
+    .wx-box-media video { object-fit: contain; border-radius: 6px; display: block; }
+
+    .empty-state {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
     .modal-mask {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.55);
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(3px);
       display: none;
       align-items: center;
       justify-content: center;
+      z-index: 500;
       padding: 16px;
-      z-index: 999;
     }
+
     .modal-mask.show { display: flex; }
-    .modal-body {
-      background: var(--card);
-      max-width: 720px;
+
+    .modal-card {
       width: 100%;
-      max-height: 85vh;
-      overflow-y: auto;
+      max-width: 780px;
+      max-height: 88vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       border-radius: 14px;
-      padding: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
     }
+
+    .modal-card.auth-card { max-width: 420px; }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-head h2 { font-size: 19px; font-weight: 800; line-height: 1.4; }
+
     .modal-close {
-      float: right;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+
+    .modal-media-box {
+      margin: 12px 0 18px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      display: flex;
+      justify-content: center;
+    }
+
+    .modal-media-box img,
+    .modal-media-box video { object-fit: contain; border-radius: 8px; display: block; }
+
+    .download-panel {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .download-panel h4 { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; }
+
+    .download-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      margin-bottom: 8px;
+    }
+
+    .download-row:last-child { margin-bottom: 0; }
+
+    .btn-sm-blue {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #1d9bf0;
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
       border: none;
-      background: #f3f4f6;
-      padding: 4px 10px;
-      border-radius: 6px;
       cursor: pointer;
     }
-    @media (max-width: 820px) {
-      .container { grid-template-columns: 1fr; }
+
+    .btn-sm-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--accent-primary);
+      color: #fff;
+      border-color: var(--accent-primary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      z-index: 900;
+    }
+
+    @media (max-width: 920px) {
+      .main-container { grid-template-columns: 1fr; }
+      .right-sidebar { position: static; }
+      .admin-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .hero-banner { height: auto; padding: 22px 20px; flex-direction: column; align-items: flex-start; gap: 16px; }
+      .hero-content h1 { font-size: 24px; }
+      .hero-visual { margin-left: 0; }
+      .quick-strip { grid-template-columns: 1fr; }
+      .feed-card { flex-direction: column; align-items: stretch; gap: 14px; }
+      .feed-thumb-box { width: 100%; min-width: 0; height: 170px; }
     }
   </style>
 </head>
 <body>
-  <header class="header">
+  <header class="site-header">
     <div class="header-inner">
-      <a class="logo" href="/">🍵 软件茶谈</a>
-      <nav class="nav" id="catNav">
-        <button class="nav-item active" data-cat="全部">全部推荐</button>
-        <button class="nav-item" data-cat="PC软件">PC软件</button>
-        <button class="nav-item" data-cat="Mac精选">Mac精选</button>
-        <button class="nav-item" data-cat="玩机教程">玩机教程</button>
-        <a class="nav-tool-btn" href="/apple-tools">🔑 共享账号 & 换区</a>
-      </nav>
+      <a class="brand" href="/" onclick="resetFilters(event)">
+        <span class="brand-media-slot" id="brandLogoBox">🍵</span>
+        <span id="brandTitleText">软件茶谈</span>
+      </a>
+
+      <nav class="nav-menu" id="topNavMenu"></nav>
+
+      <div class="header-right">
+        <button type="button" class="lang-btn" id="langToggleBtn" onclick="toggleLanguage()">EN / 中文</button>
+        <button type="button" class="icon-btn" onclick="focusSidebarSearch()" title="搜索">🔍</button>
+        <button type="button" class="auth-btn" id="openAuthModalBtn" onclick="openAuthModal('login')" data-i18n="loginRegister">登录 / 注册</button>
+        <div class="user-chip" id="userStatusChip" style="display:none;">
+          <span id="userEmailLabel"></span>
+          <button type="button" class="mini-logout-btn" onclick="handleLogout()" data-i18n="logout">退出</button>
+        </div>
+        <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="切换深色/浅色">🌙</button>
+      </div>
     </div>
   </header>
 
-  <main class="container">
-    <section>
-      <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="搜索软件名称、教程关键词..." oninput="renderPosts()" />
+  <!-- 仅在 https://rjct.top/#admin 出现的管理后台 -->
+  <section class="admin-panel" id="adminPanel">
+    <div class="admin-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <h2 style="font-size:18px;font-weight:800;">⚙️ 管理员外观、导航菜单与站点配置（#admin）</h2>
+        <span style="font-size:12.5px;color:var(--text-muted);">支持自定义下拉菜单名称/增删、字体颜色、背景图、Logo 本地图片/视频</span>
       </div>
-      <div class="post-list" id="postList"></div>
-    </section>
 
-    <aside class="sidebar">
-      <div class="widget">
-        <div class="widget-title">🚀 站内快捷工具</div>
-        <div class="quick-links">
-          <a class="quick-link" href="/apple-tools"><span>🔑 海外共享 Apple ID</span><span>→</span></a>
-          <a class="quick-link" href="/apple-tools#region"><span>🌍 App Store 换区助手</span><span>→</span></a>
-          <a class="quick-link" href="/apple-tools#check"><span>🔍 Apple 账号批量检测</span><span>→</span></a>
+      <div id="adminUnlockBox" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <input type="password" id="adminPasswordInput" placeholder="请输入管理员密码（ADMIN_PASSWORD）" style="max-width:280px;padding:9px 12px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-subtle);color:var(--text-primary);" />
+        <button type="button" class="btn-primary" onclick="unlockAdminPanel()">解锁后台</button>
+      </div>
+
+      <div id="adminEditorBody" style="display:none;">
+        <div class="admin-grid">
+          <div class="field-group">
+            <label>站点名称（支持中英互译）</label>
+            <input type="text" id="cfgBrandName" placeholder="软件茶谈" />
+          </div>
+
+          <div class="field-group">
+            <label>页面字体</label>
+            <select id="cfgFontFamily">
+              <option value='system'>系统默认无衬线（推荐）</option>
+              <option value='serif'>优雅衬线体（Georgia / 宋体）</option>
+              <option value='mono'>等宽代码体（JetBrains Mono / Consolas）</option>
+              <option value='rounded'>圆润现代体（PingFang SC / 微软雅黑）</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label>字体颜色（留空则跟随浅色/深色主题）</label>
+            <div class="field-row-inline">
+              <input type="color" id="cfgTextColorPicker" value="#1e293b" style="width:48px;height:36px;padding:2px;" oninput="document.getElementById('cfgTextColor').value=this.value" />
+              <input type="text" id="cfgTextColor" placeholder="例如 #1e293b 或留空" style="flex:1;" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>背景图片（支持本地图片上传或图片链接）</label>
+            <div class="field-row-inline">
+              <input type="text" id="cfgBgImageUrl" placeholder="输入背景图 URL 或上传本地图片" style="flex:1;" />
+              <input type="file" id="cfgBgImageFile" accept="image/*" style="max-width:200px;" onchange="handleLocalMediaUpload(this, 'cfgBgImageUrl', false)" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Logo 媒体（支持本地图片 &amp; 本地视频）</label>
+            <div class="field-row-inline">
+              <input type="text" id="cfgLogoUrl" placeholder="输入 Logo 图片/视频链接或上传本地文件" style="flex:1;" />
+              <input type="file" id="cfgLogoFile" accept="image/*,video/*" style="max-width:210px;" onchange="handleLocalMediaUpload(this, 'cfgLogoUrl', true)" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Banner 主标题与副标题（支持中英互译）</label>
+            <div class="field-row-inline">
+              <input type="text" id="cfgHeroTitle" placeholder="优质应用分享" style="flex:1;" />
+              <input type="text" id="cfgHeroSub" placeholder="PC软件 · MAC精选 · 玩机教程 · 共享账号" style="flex:1;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 顶部导航栏与下拉菜单自定义编辑器 -->
+        <div class="nav-editor-section">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:14.5px;">🧭 顶部导航栏与下拉子菜单（可改名、可无限新增/删除）</strong>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">提示：主菜单可按“分类名”筛选文章或填“跳转链接”；下拉子菜单可按“关键词”过滤文章或填“跳转链接”（两者留空则自动按子菜单名字搜索）。</div>
+            </div>
+            <button type="button" class="btn-secondary" onclick="addAdminNavMenu()">+ 新增主菜单</button>
+          </div>
+          <div id="adminNavMenusList"></div>
+        </div>
+
+        <div class="admin-actions">
+          <button type="button" class="btn-primary" onclick="saveAdminAppearance()">💾 保存并应用到全站</button>
+          <button type="button" class="btn-secondary" onclick="resetAdminAppearance()">↺ 恢复默认外观与菜单</button>
+          <a class="btn-secondary" href="/apple-tools">🛠 打开工具页</a>
         </div>
       </div>
-      <div class="widget">
-        <div class="widget-title">📱 关注微信公众号</div>
-        <p style="font-size:13px;color:var(--sub);line-height:1.7;">
-          微信搜一搜：<b>MacOS管家</b><br />
-          获取最新实用软件更新、系统教程与防失联通知。
+    </div>
+  </section>
+
+  <main class="main-container">
+    <div class="left-col">
+      <section class="hero-banner" id="heroBanner">
+        <div class="hero-content">
+          <h1 id="heroTitle">优质应用分享</h1>
+          <p id="heroSubtitle">PC软件 · MAC精选 · 玩机教程 · 共享账号</p>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-tile">💻</div>
+          <div class="hero-tile main-tile">🚀</div>
+          <div class="hero-tile">📱</div>
+        </div>
+      </section>
+
+      <section class="quick-strip">
+        <div class="quick-card" onclick="selectCategory('玩机教程')">
+          <div class="quick-icon">🧰</div>
+          <div>
+            <div class="quick-title" data-i18n="quickTools">实用工具</div>
+            <div class="quick-sub" data-i18n="quickToolsSub">效率神器与玩机指南</div>
+          </div>
+        </div>
+        <a class="quick-card" href="/apple-tools">
+          <div class="quick-icon">🔑</div>
+          <div>
+            <div class="quick-title" data-i18n="quickAccount">共享账号</div>
+            <div class="quick-sub" data-i18n="quickAccountSub">海外 ID 状态与换区</div>
+          </div>
+        </a>
+        <div class="quick-card" onclick="selectCategory('Mac精选')">
+          <div class="quick-icon">🖥️</div>
+          <div>
+            <div class="quick-title" data-i18n="quickMac">Mac &amp; PC</div>
+            <div class="quick-sub" data-i18n="quickMacSub">精选纯净软件合集</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="feed-list" id="postsList">
+        <div class="empty-state">正在加载内容...</div>
+      </section>
+    </div>
+
+    <aside class="right-sidebar">
+      <div class="side-box">
+        <form class="search-box" onsubmit="event.preventDefault(); renderPosts();">
+          <input type="text" id="postSearchInput" data-i18n-ph="searchPh" placeholder="输入关键词搜索..." oninput="renderPosts()" />
+          <button type="submit" class="search-submit-btn" data-i18n="searchBtn">搜索</button>
+        </form>
+      </div>
+
+      <div class="side-box">
+        <div class="side-heading" data-i18n="noticeTitle">本站公告</div>
+        <ul class="notice-list" id="noticeList"></ul>
+      </div>
+
+      <div class="side-box">
+        <div class="side-heading" data-i18n="tagsTitle">热门标签</div>
+        <div class="tag-cloud" id="tagCloud"></div>
+      </div>
+
+      <div class="side-box">
+        <div class="side-heading" id="sideWxTitle">📱 关注微信公众号：MacOS管家</div>
+        <p id="sideWxDesc" style="font-size:12.5px;color:var(--text-secondary);">
+          微信扫一扫或长按识别关注，获取最新可用海外苹果 ID 通知、Mac 精品软件与实用教程，防失联必备！
         </p>
+        <div class="wx-box-media" id="sideWxMedia" style="display:none;"></div>
       </div>
     </aside>
   </main>
 
-  <div class="modal-mask" id="articleModal" onclick="if(event.target===this)this.classList.remove('show')">
-    <div class="modal-body">
-      <button class="modal-close" onclick="document.getElementById('articleModal').classList.remove('show')">关闭</button>
-      <div id="articleDetail"></div>
+  <!-- 文章详情弹窗 -->
+  <div class="modal-mask" id="articleModal" onclick="if(event.target===this) closeArticleModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div id="modalPostMeta" style="display:flex;gap:10px;align-items:center;font-size:12px;color:var(--text-muted);margin-bottom:6px;"></div>
+          <h2 id="modalPostTitle"></h2>
+        </div>
+        <button type="button" class="modal-close" onclick="closeArticleModal()" title="关闭">✕</button>
+      </div>
+      <div class="modal-body" id="modalPostBody"></div>
     </div>
   </div>
 
+  <!-- 用户注册 / 登录 / 找回密码弹窗 -->
+  <div class="modal-mask" id="authModal" onclick="if(event.target===this) closeAuthModal()">
+    <div class="modal-card auth-card">
+      <div class="modal-head">
+        <h2 style="font-size:17px;" data-i18n="authModalTitle">rjct.top 用户中心</h2>
+        <button type="button" class="modal-close" onclick="closeAuthModal()" title="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')" data-i18n="tabLogin">登录</button>
+          <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')" data-i18n="tabRegister">注册</button>
+          <button type="button" class="auth-tab" id="tabForgot" onclick="switchAuthTab('forgot')" data-i18n="tabForgot">找回密码</button>
+        </div>
+
+        <div id="authFormLogin" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="field-group">
+            <label data-i18n="emailLabel">邮箱</label>
+            <input type="email" id="loginEmail" placeholder="name@example.com" />
+          </div>
+          <div class="field-group">
+            <label data-i18n="pwdLabel">密码</label>
+            <input type="password" id="loginPassword" placeholder="请输入密码" />
+          </div>
+          <button type="button" class="btn-primary" onclick="submitLogin()" data-i18n="submitLogin">立即登录</button>
+        </div>
+
+        <div id="authFormRegister" style="display:none;flex-direction:column;gap:12px;">
+          <div class="field-group">
+            <label data-i18n="emailLabel">邮箱</label>
+            <div class="field-row-inline">
+              <input type="email" id="regEmail" placeholder="name@example.com" style="flex:1;" />
+              <button type="button" class="btn-secondary" onclick="sendRegCode()" data-i18n="sendCode">发验证码</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label data-i18n="codeLabel">邮箱验证码</label>
+            <input type="text" id="regCode" placeholder="6 位验证码" />
+          </div>
+          <div class="field-group">
+            <label data-i18n="setPwdLabel">设置密码（6~128位）</label>
+            <input type="password" id="regPassword" placeholder="至少 6 位密码" />
+          </div>
+          <button type="button" class="btn-primary" onclick="submitRegister()" data-i18n="submitRegister">完成注册并登录</button>
+        </div>
+
+        <div id="authFormForgot" style="display:none;flex-direction:column;gap:12px;">
+          <div class="field-group">
+            <label data-i18n="emailLabel">邮箱</label>
+            <div class="field-row-inline">
+              <input type="email" id="forgotEmail" placeholder="name@example.com" style="flex:1;" />
+              <button type="button" class="btn-secondary" onclick="sendForgotCode()" data-i18n="sendCode">发验证码</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label data-i18n="codeLabel">邮箱验证码</label>
+            <input type="text" id="forgotCode" placeholder="6 位验证码" />
+          </div>
+          <div class="field-group">
+            <label data-i18n="newPwdLabel">新密码（6~128位）</label>
+            <input type="password" id="forgotNewPassword" placeholder="请输入新密码" />
+          </div>
+          <button type="button" class="btn-primary" onclick="submitResetPassword()" data-i18n="submitReset">重置密码</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已复制</div>
+
   <script>
-    let POSTS = [
-      {
-        id: 1,
-        cat: '玩机教程',
-        date: '2026-12-10',
-        title: '海外共享 Apple ID 正确登录与 App Store 换区完整教程',
-        desc: '详细图文说明如何安全在 App Store 商店内登录共享账号下载海外应用，避免在系统设置登录引发风险。',
-        content: '<p><b>重要提醒：</b>使用共享账号务必只在 <b>App Store（应用商店）</b> 右上角头像处登录，切勿在系统【设置 / iCloud】登录。</p><p>点击顶部导航栏「共享账号 & 换区」即可实时查看可用账号状态，或使用换区助手直达各国家/地区商店。</p>'
+    const FONT_MAP = {
+      system: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
+      serif: 'Georgia, "Noto Serif SC", "Songti SC", SimSun, serif',
+      mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "JetBrains Mono", monospace',
+      rounded: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif'
+    };
+
+    const STATIC_I18N = {
+      zh: {
+        navHome: '首页',
+        loginRegister: '登录 / 注册',
+        logout: '退出',
+        quickTools: '实用工具',
+        quickToolsSub: '效率神器与玩机指南',
+        quickAccount: '共享账号',
+        quickAccountSub: '海外 ID 状态与换区',
+        quickMac: 'Mac & PC',
+        quickMacSub: '精选纯净软件合集',
+        searchPh: '输入关键词搜索...',
+        searchBtn: '搜索',
+        noticeTitle: '本站公告',
+        tagsTitle: '热门标签',
+        authModalTitle: 'rjct.top 用户中心',
+        tabLogin: '登录',
+        tabRegister: '注册',
+        tabForgot: '找回密码',
+        emailLabel: '邮箱',
+        pwdLabel: '密码',
+        submitLogin: '立即登录',
+        sendCode: '发验证码',
+        codeLabel: '邮箱验证码',
+        setPwdLabel: '设置密码（6~128位）',
+        submitRegister: '完成注册并登录',
+        newPwdLabel: '新密码（6~128位）',
+        submitReset: '重置密码'
       },
+      en: {
+        navHome: 'Home',
+        loginRegister: 'Sign In / Sign Up',
+        logout: 'Sign Out',
+        quickTools: 'Utilities',
+        quickToolsSub: 'Efficiency tools & guides',
+        quickAccount: 'Shared IDs',
+        quickAccountSub: 'Apple ID status & region',
+        quickMac: 'Mac & PC',
+        quickMacSub: 'Curated clean software',
+        searchPh: 'Search keywords...',
+        searchBtn: 'Search',
+        noticeTitle: 'Notices',
+        tagsTitle: 'Popular Tags',
+        authModalTitle: 'rjct.top Account',
+        tabLogin: 'Login',
+        tabRegister: 'Register',
+        tabForgot: 'Reset',
+        emailLabel: 'Email',
+        pwdLabel: 'Password',
+        submitLogin: 'Sign In',
+        sendCode: 'Send Code',
+        codeLabel: 'Verification Code',
+        setPwdLabel: 'Password (6-128 chars)',
+        submitRegister: 'Register & Sign In',
+        newPwdLabel: 'New Password (6-128 chars)',
+        submitReset: 'Reset Password'
+      }
+    };
+
+    const DEFAULT_NAV_MENUS = [
       {
-        id: 2,
-        cat: 'Mac精选',
-        date: '2026-12-09',
-        title: 'macOS 装机必备效率工具合集（轻量纯净版）',
-        desc: '精选窗口管理、菜单栏清理、截图贴图与解压缩工具，不占后台资源，提升日常办公效率。',
-        content: '<p>推荐组合：Raycast（启动器）+ Rectangle（分屏）+ Shottr（截图）+ Keka（解压）。</p>'
-      },
-      {
-        id: 3,
+        id: 'nav-pc',
+        label: 'PC软件',
         cat: 'PC软件',
-        date: '2026-12-08',
-        title: 'Windows 常用开源免费装机软件推荐清单',
-        desc: '无广告捆绑的本地搜索、视频播放、系统清理与下载工具整理，装机一键配齐。',
-        content: '<p>推荐清单：Everything（秒搜文件）、PotPlayer（本地解码播放）、7-Zip（高压缩比解压）、Motrix（多线程下载）。</p>'
+        url: '',
+        children: [
+          { label: '系统工具', keyword: '系统', url: '' },
+          { label: '办公效率', keyword: '办公', url: '' }
+        ]
+      },
+      {
+        id: 'nav-mac',
+        label: 'Mac精选',
+        cat: 'Mac精选',
+        url: '',
+        children: [
+          { label: '效率神器', keyword: '效率', url: '' },
+          { label: '影音截图', keyword: '截图', url: '' }
+        ]
+      },
+      {
+        id: 'nav-guide',
+        label: '玩机教程',
+        cat: '玩机教程',
+        url: '',
+        children: [
+          { label: '共享账号 & 换区', keyword: '', url: '/apple-tools' },
+          { label: '使用指南', keyword: '教程', url: '' }
+        ]
+      },
+      {
+        id: 'nav-account',
+        label: '共享账号',
+        cat: '',
+        url: '/apple-tools',
+        children: []
       }
     ];
 
-    let currentCat = '全部';
+    const DEFAULT_TAGS = [
+      'Mac精选', 'PC软件', '玩机教程', '效率工具', '系统优化',
+      '视频剪辑', '浏览器', '压缩解压', '办公软件', '共享账号',
+      '换区指南', '实用工具'
+    ];
 
-    document.getElementById('catNav').addEventListener('click', (e) => {
-      const btn = e.target.closest('.nav-item');
-      if (!btn) return;
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      btn.classList.add('active');
-      currentCat = btn.dataset.cat;
-      renderPosts();
-    });
+    let currentLang = localStorage.getItem('rjct_lang') === 'en' ? 'en' : 'zh';
+    let currentCat = '全部推荐';
+    let currentTag = '';
+    let allPosts = [];
+    let navMenusState = JSON.parse(JSON.stringify(DEFAULT_NAV_MENUS));
+    let adminPasswordCache = sessionStorage.getItem('rjct_admin_pwd') || '';
+    let toastTimer = null;
+    const translationCache = new Map();
 
-    function openPost(id) {
-      const post = POSTS.find(p => p.id === id);
-      if (!post) return;
-      document.getElementById('articleDetail').innerHTML = `
-        <span class="badge">${post.cat}</span>
-        <span style="font-size:12px;color:var(--sub);margin-left:8px;">${post.date}</span>
-        <h2 style="margin:12px 0 16px;font-size:20px;">${post.title}</h2>
-        <div style="font-size:15px;line-height:1.8;">${post.content}</div>
-      `;
-      document.getElementById('articleModal').classList.add('show');
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
     }
 
-    function renderPosts() {
-      const kw = document.getElementById('searchInput').value.trim().toLowerCase();
-      const list = POSTS.filter(p => {
-        const matchCat = currentCat === '全部' || p.cat === currentCat;
-        const matchKw = !kw || p.title.toLowerCase().includes(kw) || p.desc.toLowerCase().includes(kw);
-        return matchCat && matchKw;
+    function copyText(text, msg = '已复制') {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        showToast(document.execCommand('copy') ? msg : '复制失败');
+      } catch (e) {
+        showToast('复制失败');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function stripHtmlToText(html) {
+      const div = document.createElement('div');
+      div.innerHTML = String(html || '');
+      return (div.textContent || div.innerText || '').trim();
+    }
+
+    function isVideoSrc(src) {
+      const s = String(src || '').trim();
+      if (!s) return false;
+      if (s.startsWith('data:video/')) return true;
+      return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(s);
+    }
+
+    function renderMediaHtml(src, { maxWidth = 640, maxHeight = 360, controls = true, autoplay = false, loop = false, muted = false, alt = '媒体' } = {}) {
+      const clean = String(src || '').trim();
+      if (!clean) return '';
+      const styles = [
+        'object-fit:contain;',
+        'display:block;',
+        `max-width:min(100%, ${Number(maxWidth) || 640}px);`,
+        `max-height:${Number(maxHeight) || 360}px;`
+      ].join(' ');
+      if (isVideoSrc(clean)) {
+        return `<video src="${escHtml(clean)}" style="${styles}" ${controls ? 'controls' : ''} ${autoplay ? 'autoplay' : ''} ${loop ? 'loop' : ''} ${muted ? 'muted' : ''} playsinline></video>`;
+      }
+      return `<img src="${escHtml(clean)}" alt="${escHtml(alt)}" style="${styles}" loading="lazy" />`;
+    }
+
+    /* ================= 🌐 中英互译（含管理员动态内容与导航菜单翻译） ================= */
+    async function translateDynamicText(text, targetLang) {
+      const raw = String(text || '').trim();
+      if (!raw || targetLang === 'zh') return raw;
+      const cacheKey = `${targetLang}::${raw}`;
+      if (translationCache.has(cacheKey)) return translationCache.get(cacheKey);
+      try {
+        const endpoint = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(raw.slice(0, 1200))}`;
+        const res = await fetch(endpoint);
+        if (!res.ok) return raw;
+        const data = await res.json();
+        const translated = Array.isArray(data?.[0])
+          ? data[0].map(seg => seg?.[0] || '').join('').trim()
+          : raw;
+        const finalText = translated || raw;
+        translationCache.set(cacheKey, finalText);
+        return finalText;
+      } catch (e) {
+        return raw;
+      }
+    }
+
+    function applyStaticI18n() {
+      const dict = STATIC_I18N[currentLang] || STATIC_I18N.zh;
+      document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-CN';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
       });
-      const box = document.getElementById('postList');
-      if (!list.length) {
-        box.innerHTML = '<div class="post-card" style="text-align:center;color:var(--sub);">暂无匹配文章</div>';
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        const key = el.getAttribute('data-i18n-ph');
+        if (dict[key]) el.setAttribute('placeholder', dict[key]);
+      });
+      const langBtn = document.getElementById('langToggleBtn');
+      if (langBtn) langBtn.textContent = currentLang === 'en' ? '中文 / EN' : 'EN / 中文';
+    }
+
+    async function applyDynamicTranslations() {
+      const dynTargets = ['brandTitleText', 'heroTitle', 'heroSubtitle', 'sideWxTitle', 'sideWxDesc'];
+      for (const id of dynTargets) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (!el.dataset.zhText) el.dataset.zhText = el.textContent;
+        el.textContent = currentLang === 'en'
+          ? await translateDynamicText(el.dataset.zhText, 'en')
+          : el.dataset.zhText;
+      }
+    }
+
+    async function toggleLanguage() {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      localStorage.setItem('rjct_lang', currentLang);
+      applyStaticI18n();
+      await applyDynamicTranslations();
+      await renderTopNavMenus();
+      renderNotices();
+      renderTagCloud();
+      renderPosts();
+    }
+
+    /* ================= 🧭 顶部导航与下拉菜单（渲染 + 后台自定义编辑） ================= */
+    async function renderTopNavMenus() {
+      const navEl = document.getElementById('topNavMenu');
+      if (!navEl) return;
+
+      const homeLabel = currentLang === 'en' ? 'Home' : '首页';
+      const homeActive = currentCat === '全部推荐' ? 'active' : '';
+
+      const renderedItems = await Promise.all((navMenusState || []).map(async (menu) => {
+        const mainLabel = currentLang === 'en' ? await translateDynamicText(menu.label, 'en') : menu.label;
+        const children = Array.isArray(menu.children) ? menu.children : [];
+        const hasChildren = children.length > 0;
+        const isActive = menu.cat && currentCat === menu.cat ? 'active' : '';
+
+        const mainTrigger = menu.url && !menu.cat
+          ? `<a class="nav-link ${isActive}" href="${escHtml(menu.url)}">${escHtml(mainLabel)}${hasChildren ? ' ▾' : ''}</a>`
+          : `<button type="button" class="nav-link ${isActive}" onclick="handleTopMenuClick('${escHtml(menu.cat || menu.label)}', '${escHtml(menu.url || '')}')">${escHtml(mainLabel)}${hasChildren ? ' ▾' : ''}</button>`;
+
+        let dropHtml = '';
+        if (hasChildren) {
+          const subRows = await Promise.all(children.map(async (sub) => {
+            const subLabel = currentLang === 'en' ? await translateDynamicText(sub.label, 'en') : sub.label;
+            if (sub.url) {
+              return `<a href="${escHtml(sub.url)}">${escHtml(subLabel)}</a>`;
+            }
+            const kw = sub.keyword || sub.label;
+            const cat = menu.cat || '全部推荐';
+            return `<button type="button" onclick="selectCategoryAndKeyword('${escHtml(cat)}', '${escHtml(kw)}')">${escHtml(subLabel)}</button>`;
+          }));
+          dropHtml = `<div class="nav-dropdown">${subRows.join('')}</div>`;
+        }
+
+        return `<div class="nav-item">${mainTrigger}${dropHtml}</div>`;
+      }));
+
+      navEl.innerHTML = `
+        <div class="nav-item">
+          <button type="button" class="nav-link ${homeActive}" onclick="selectCategory('全部推荐')">${escHtml(homeLabel)}</button>
+        </div>
+        ${renderedItems.join('')}
+      `;
+    }
+
+    function handleTopMenuClick(cat, url) {
+      if (cat) selectCategory(cat);
+      if (url) window.location.href = url;
+    }
+
+    function renderAdminNavMenusEditor() {
+      const container = document.getElementById('adminNavMenusList');
+      if (!container) return;
+      container.innerHTML = navMenusState.map((menu, mIdx) => {
+        const subs = Array.isArray(menu.children) ? menu.children : [];
+        return `
+          <div class="nav-menu-box">
+            <div class="field-row-inline">
+              <strong style="font-size:12.5px;min-width:66px;">主菜单 ${mIdx + 1}</strong>
+              <input type="text" value="${escHtml(menu.label)}" placeholder="显示名称（如 PC软件）" style="width:140px;" oninput="updateAdminMenuField(${mIdx}, 'label', this.value)" />
+              <input type="text" value="${escHtml(menu.cat || '')}" placeholder="筛选分类（可选）" style="width:140px;" oninput="updateAdminMenuField(${mIdx}, 'cat', this.value)" />
+              <input type="text" value="${escHtml(menu.url || '')}" placeholder="跳转链接（如 /apple-tools，可选）" style="flex:1;min-width:170px;" oninput="updateAdminMenuField(${mIdx}, 'url', this.value)" />
+              <button type="button" class="btn-secondary" onclick="addAdminSubMenu(${mIdx})">+ 新增下拉子菜单</button>
+              <button type="button" class="btn-danger-sm" onclick="removeAdminNavMenu(${mIdx})">删除</button>
+            </div>
+            <div class="nav-sub-list">
+              ${subs.map((sub, sIdx) => `
+                <div class="field-row-inline">
+                  <span style="font-size:12px;color:var(--text-muted);">↳ 子项 ${sIdx + 1}</span>
+                  <input type="text" value="${escHtml(sub.label)}" placeholder="下拉项名称（可自定义）" style="width:150px;" oninput="updateAdminSubField(${mIdx}, ${sIdx}, 'label', this.value)" />
+                  <input type="text" value="${escHtml(sub.keyword || '')}" placeholder="筛选关键词（可选）" style="width:140px;" oninput="updateAdminSubField(${mIdx}, ${sIdx}, 'keyword', this.value)" />
+                  <input type="text" value="${escHtml(sub.url || '')}" placeholder="跳转链接（可选）" style="flex:1;min-width:160px;" oninput="updateAdminSubField(${mIdx}, ${sIdx}, 'url', this.value)" />
+                  <button type="button" class="btn-danger-sm" onclick="removeAdminSubMenu(${mIdx}, ${sIdx})">删除</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateAdminMenuField(mIdx, key, val) {
+      if (!navMenusState[mIdx]) return;
+      navMenusState[mIdx][key] = val;
+      renderTopNavMenus();
+    }
+
+    function updateAdminSubField(mIdx, sIdx, key, val) {
+      if (!navMenusState[mIdx]?.children?.[sIdx]) return;
+      navMenusState[mIdx].children[sIdx][key] = val;
+      renderTopNavMenus();
+    }
+
+    function addAdminNavMenu() {
+      navMenusState.push({
+        id: `nav-${Date.now()}`,
+        label: '新菜单',
+        cat: '',
+        url: '',
+        children: []
+      });
+      renderAdminNavMenusEditor();
+      renderTopNavMenus();
+    }
+
+    function removeAdminNavMenu(mIdx) {
+      navMenusState.splice(mIdx, 1);
+      renderAdminNavMenusEditor();
+      renderTopNavMenus();
+    }
+
+    function addAdminSubMenu(mIdx) {
+      if (!navMenusState[mIdx]) return;
+      if (!Array.isArray(navMenusState[mIdx].children)) navMenusState[mIdx].children = [];
+      navMenusState[mIdx].children.push({ label: '新下拉项', keyword: '', url: '' });
+      renderAdminNavMenusEditor();
+      renderTopNavMenus();
+    }
+
+    function removeAdminSubMenu(mIdx, sIdx) {
+      if (!navMenusState[mIdx]?.children) return;
+      navMenusState[mIdx].children.splice(sIdx, 1);
+      renderAdminNavMenusEditor();
+      renderTopNavMenus();
+    }
+
+    /* ================= 🎨 外观配置、Logo 本地音视频 & #admin 后台 ================= */
+    function applySiteAppearance(cfg) {
+      const data = cfg && typeof cfg === 'object' ? cfg : {};
+      const fontCss = FONT_MAP[data.fontKey] || FONT_MAP.system;
+      document.documentElement.style.setProperty('--custom-font', fontCss);
+
+      if (data.textColor && String(data.textColor).trim()) {
+        document.body.style.color = String(data.textColor).trim();
+      } else {
+        document.body.style.color = '';
+      }
+
+      if (data.bgImageUrl && String(data.bgImageUrl).trim()) {
+        document.documentElement.style.setProperty('--custom-bg-image', `url("${String(data.bgImageUrl).trim().replace(/"/g, '%22')}")`);
+      } else {
+        document.documentElement.style.setProperty('--custom-bg-image', 'none');
+      }
+
+      const brandTextEl = document.getElementById('brandTitleText');
+      if (brandTextEl && data.brandName) {
+        brandTextEl.dataset.zhText = data.brandName;
+        brandTextEl.textContent = data.brandName;
+      }
+
+      if (data.heroTitle) {
+        const h1 = document.getElementById('heroTitle');
+        if (h1) { h1.dataset.zhText = data.heroTitle; h1.textContent = data.heroTitle; }
+      }
+      if (data.heroSubtitle) {
+        const sub = document.getElementById('heroSubtitle');
+        if (sub) { sub.dataset.zhText = data.heroSubtitle; sub.textContent = data.heroSubtitle; }
+      }
+
+      if (Array.isArray(data.navMenus) && data.navMenus.length) {
+        navMenusState = JSON.parse(JSON.stringify(data.navMenus));
+      }
+
+      const logoBox = document.getElementById('brandLogoBox');
+      if (logoBox) {
+        const logoSrc = String(data.logoUrl || '').trim();
+        if (!logoSrc) {
+          logoBox.innerHTML = '🍵';
+        } else if (isVideoSrc(logoSrc)) {
+          logoBox.innerHTML = `<video src="${escHtml(logoSrc)}" autoplay loop muted playsinline></video>`;
+        } else {
+          logoBox.innerHTML = `<img src="${escHtml(logoSrc)}" alt="Logo" />`;
+        }
+      }
+
+      if (data.wxTitle) {
+        const wt = document.getElementById('sideWxTitle');
+        if (wt) { wt.dataset.zhText = data.wxTitle; wt.textContent = data.wxTitle; }
+      }
+      if (data.wxDesc) {
+        const wd = document.getElementById('sideWxDesc');
+        if (wd) { wd.dataset.zhText = data.wxDesc; wd.textContent = data.wxDesc; }
+      }
+
+      const mediaBox = document.getElementById('sideWxMedia');
+      if (mediaBox) {
+        if (data.wxQrUrl && data.wxQrUrl.trim()) {
+          mediaBox.style.display = 'flex';
+          mediaBox.innerHTML = renderMediaHtml(data.wxQrUrl.trim(), {
+            maxWidth: data.wxQrMaxWidth || 250,
+            maxHeight: data.wxQrMaxHeight || 120,
+            controls: isVideoSrc(data.wxQrUrl),
+            autoplay: isVideoSrc(data.wxQrUrl),
+            loop: isVideoSrc(data.wxQrUrl),
+            muted: isVideoSrc(data.wxQrUrl),
+            alt: data.wxTitle || '公众号媒体'
+          });
+        } else {
+          mediaBox.style.display = 'none';
+          mediaBox.innerHTML = '';
+        }
+      }
+    }
+
+    function fillAdminFormFromCurrent(cfg) {
+      const d = cfg || {};
+      document.getElementById('cfgBrandName').value = d.brandName || '软件茶谈';
+      document.getElementById('cfgFontFamily').value = d.fontKey || 'system';
+      document.getElementById('cfgTextColor').value = d.textColor || '';
+      if (d.textColor) document.getElementById('cfgTextColorPicker').value = d.textColor;
+      document.getElementById('cfgBgImageUrl').value = d.bgImageUrl || '';
+      document.getElementById('cfgLogoUrl').value = d.logoUrl || '';
+      document.getElementById('cfgHeroTitle').value = d.heroTitle || '优质应用分享';
+      document.getElementById('cfgHeroSub').value = d.heroSubtitle || 'PC软件 · MAC精选 · 玩机教程 · 共享账号';
+      renderAdminNavMenusEditor();
+    }
+
+    function handleLocalMediaUpload(inputEl, targetInputId, allowVideo) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      if (!allowVideo && !file.type.startsWith('image/')) {
+        showToast('请选择图片文件');
         return;
       }
-      box.innerHTML = list.map(p => `
-        <article class="post-card" style="cursor:pointer;" onclick="openPost(${p.id})">
-          <div class="post-meta">
-            <span class="badge">${p.cat}</span>
-            <span>更新于 ${p.date}</span>
-          </div>
-          <h2 class="post-title">${p.title}</h2>
-          <p class="post-desc">${p.desc}</p>
-        </article>
-      `).join('');
+      if (file.size > 20 * 1024 * 1024) {
+        showToast('文件过大（建议 20MB 以内）');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const target = document.getElementById(targetInputId);
+        if (target) target.value = String(reader.result || '');
+        showToast('本地媒体已载入');
+      };
+      reader.readAsDataURL(file);
     }
 
-    async function loadCloudPosts() {
+    function syncAdminHashVisibility() {
+      const panel = document.getElementById('adminPanel');
+      if (!panel) return;
+      const isHashAdmin = window.location.hash === '#admin';
+      panel.classList.toggle('show', isHashAdmin);
+      if (isHashAdmin && adminPasswordCache) {
+        document.getElementById('adminUnlockBox').style.display = 'none';
+        document.getElementById('adminEditorBody').style.display = 'block';
+        renderAdminNavMenusEditor();
+      }
+    }
+
+    async function unlockAdminPanel() {
+      const pwd = (document.getElementById('adminPasswordInput')?.value || '').trim();
+      if (!pwd) {
+        showToast('请输入管理员密码');
+        return;
+      }
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pwd, config: window.__latestConfig || {} })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.error || '密码验证失败');
+          return;
+        }
+        adminPasswordCache = pwd;
+        sessionStorage.setItem('rjct_admin_pwd', pwd);
+        document.getElementById('adminUnlockBox').style.display = 'none';
+        document.getElementById('adminEditorBody').style.display = 'block';
+        renderAdminNavMenusEditor();
+        showToast('已解锁 #admin 后台');
+      } catch (e) {
+        showToast('验证请求失败');
+      }
+    }
+
+    async function saveAdminAppearance() {
+      const pwd = adminPasswordCache || (document.getElementById('adminPasswordInput')?.value || '').trim();
+      if (!pwd) {
+        showToast('请先输入管理员密码解锁');
+        return;
+      }
+      const prev = window.__latestConfig || {};
+      const nextConfig = {
+        ...prev,
+        brandName: (document.getElementById('cfgBrandName')?.value || '软件茶谈').trim(),
+        fontKey: document.getElementById('cfgFontFamily')?.value || 'system',
+        textColor: (document.getElementById('cfgTextColor')?.value || '').trim(),
+        bgImageUrl: (document.getElementById('cfgBgImageUrl')?.value || '').trim(),
+        logoUrl: (document.getElementById('cfgLogoUrl')?.value || '').trim(),
+        heroTitle: (document.getElementById('cfgHeroTitle')?.value || '优质应用分享').trim(),
+        heroSubtitle: (document.getElementById('cfgHeroSub')?.value || 'PC软件 · MAC精选 · 玩机教程 · 共享账号').trim(),
+        navMenus: navMenusState
+      };
+
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pwd, config: nextConfig })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.error || '保存失败');
+          return;
+        }
+        window.__latestConfig = data.config || nextConfig;
+        applySiteAppearance(window.__latestConfig);
+        await applyDynamicTranslations();
+        await renderTopNavMenus();
+        renderAdminNavMenusEditor();
+        showToast('外观与导航菜单已保存');
+      } catch (e) {
+        showToast('保存出错');
+      }
+    }
+
+    async function resetAdminAppearance() {
+      document.getElementById('cfgBrandName').value = '软件茶谈';
+      document.getElementById('cfgFontFamily').value = 'system';
+      document.getElementById('cfgTextColor').value = '';
+      document.getElementById('cfgBgImageUrl').value = '';
+      document.getElementById('cfgLogoUrl').value = '';
+      document.getElementById('cfgHeroTitle').value = '优质应用分享';
+      document.getElementById('cfgHeroSub').value = 'PC软件 · MAC精选 · 玩机教程 · 共享账号';
+      navMenusState = JSON.parse(JSON.stringify(DEFAULT_NAV_MENUS));
+      renderAdminNavMenusEditor();
+      await saveAdminAppearance();
+    }
+
+    window.addEventListener('hashchange', syncAdminHashVisibility);
+
+    /* ================= 👤 用户注册 / 登录 / 注销 / 找回密码 ================= */
+    function openAuthModal(tab = 'login') {
+      switchAuthTab(tab);
+      document.getElementById('authModal').classList.add('show');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('show');
+    }
+
+    function switchAuthTab(tab) {
+      ['login', 'register', 'forgot'].forEach(t => {
+        document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('active', t === tab);
+        document.getElementById(`authForm${t.charAt(0).toUpperCase() + t.slice(1)}`).style.display = t === tab ? 'flex' : 'none';
+      });
+    }
+
+    function renderLoggedInState(email) {
+      const loginBtn = document.getElementById('openAuthModalBtn');
+      const chip = document.getElementById('userStatusChip');
+      const label = document.getElementById('userEmailLabel');
+      if (email) {
+        loginBtn.style.display = 'none';
+        chip.style.display = 'inline-flex';
+        label.textContent = `👤 ${email}`;
+      } else {
+        loginBtn.style.display = 'inline-flex';
+        chip.style.display = 'none';
+        label.textContent = '';
+      }
+    }
+
+    async function checkCurrentUser() {
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include', cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          renderLoggedInState(data?.user?.email || '');
+          return;
+        }
+      } catch (e) {}
+      renderLoggedInState('');
+    }
+
+    async function sendRegCode() {
+      const email = (document.getElementById('regEmail')?.value || '').trim();
+      const res = await fetch('/api/auth/send-reg-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || data.error || '操作完成');
+    }
+
+    async function submitRegister() {
+      const email = (document.getElementById('regEmail')?.value || '').trim();
+      const code = (document.getElementById('regCode')?.value || '').trim();
+      const password = document.getElementById('regPassword')?.value || '';
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, code, password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.error || '注册失败');
+        return;
+      }
+      renderLoggedInState(data?.user?.email || email);
+      closeAuthModal();
+      showToast('注册成功并已登录');
+      if (window.__postLoginRedirect) {
+        window.location.href = window.__postLoginRedirect;
+      }
+    }
+
+    async function submitLogin() {
+      const email = (document.getElementById('loginEmail')?.value || '').trim();
+      const password = document.getElementById('loginPassword')?.value || '';
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.error || '登录失败');
+        return;
+      }
+      renderLoggedInState(data?.user?.email || email);
+      closeAuthModal();
+      showToast('登录成功');
+      if (window.__postLoginRedirect) {
+        window.location.href = window.__postLoginRedirect;
+      }
+    }
+
+    async function handleLogout() {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+      renderLoggedInState('');
+      showToast('已退出登录');
+    }
+
+    async function sendForgotCode() {
+      const email = (document.getElementById('forgotEmail')?.value || '').trim();
+      const res = await fetch('/api/auth/forgot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || data.error || '操作完成');
+    }
+
+    async function submitResetPassword() {
+      const email = (document.getElementById('forgotEmail')?.value || '').trim();
+      const code = (document.getElementById('forgotCode')?.value || '').trim();
+      const newPassword = (document.getElementById('forgotNewPassword')?.value || '');
+      const res = await fetch('/api/auth/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, code, newPassword })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.error || '重置失败');
+        return;
+      }
+      switchAuthTab('login');
+      showToast('密码已重置，请登录');
+    }
+
+    /* ================= 📰 文章、公告与标签展示 ================= */
+    function applyTheme(isDark) {
+      document.body.classList.toggle('dark', isDark);
+      const btn = document.getElementById('themeBtn');
+      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+    }
+
+    if (localStorage.getItem('theme') === 'dark') applyTheme(true);
+
+    function toggleTheme() {
+      const nextDark = !document.body.classList.contains('dark');
+      localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+      applyTheme(nextDark);
+    }
+
+    function focusSidebarSearch() {
+      const input = document.getElementById('postSearchInput');
+      if (input) {
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => input.focus(), 200);
+      }
+    }
+
+    function resetFilters(e) {
+      if (e) e.preventDefault();
+      currentCat = '全部推荐';
+      currentTag = '';
+      const input = document.getElementById('postSearchInput');
+      if (input) input.value = '';
+      renderTopNavMenus();
+      renderTagCloud();
+      renderPosts();
+    }
+
+    function selectCategory(cat) {
+      currentCat = cat;
+      currentTag = '';
+      const input = document.getElementById('postSearchInput');
+      if (input) input.value = '';
+      renderTopNavMenus();
+      renderTagCloud();
+      renderPosts();
+    }
+
+    function selectCategoryAndKeyword(cat, kw) {
+      currentCat = cat || '全部推荐';
+      currentTag = '';
+      const input = document.getElementById('postSearchInput');
+      if (input) input.value = kw || '';
+      renderTopNavMenus();
+      renderTagCloud();
+      renderPosts();
+    }
+
+    function toggleTagFilter(tag) {
+      currentTag = currentTag === tag ? '' : tag;
+      renderTagCloud();
+      renderPosts();
+    }
+
+    function renderTagCloud() {
+      const cloud = document.getElementById('tagCloud');
+      if (!cloud) return;
+      const dynamicTags = allPosts.map(p => p.cat).filter(Boolean);
+      const tags = Array.from(new Set([...DEFAULT_TAGS, ...dynamicTags])).slice(0, 16);
+
+      Promise.all(tags.map(async t => ({
+        raw: t,
+        label: currentLang === 'en' ? await translateDynamicText(t, 'en') : t
+      }))).then(items => {
+        cloud.innerHTML = items.map(item => {
+          const activeClass = currentTag === item.raw ? 'active' : '';
+          return `<span class="tag-pill ${activeClass}" onclick="toggleTagFilter('${escHtml(item.raw)}')">${escHtml(item.label)}</span>`;
+        }).join('');
+      });
+    }
+
+    function renderNotices() {
+      const list = document.getElementById('noticeList');
+      if (!list) return;
+      const items = allPosts.slice(0, 4).map((p, idx) => ({
+        num: `${idx + 1}.`,
+        title: p.title,
+        id: p.id
+      }));
+
+      if (!items.length) {
+        list.innerHTML = `<li class="notice-item"><span class="notice-num">1.</span><span>App Store login only</span></li>`;
+        return;
+      }
+
+      Promise.all(items.map(async it => ({
+        ...it,
+        displayTitle: currentLang === 'en' ? await translateDynamicText(it.title, 'en') : it.title
+      }))).then(resolved => {
+        list.innerHTML = resolved.map(it => `
+          <li class="notice-item" onclick="openArticleModal(${Number(it.id)})">
+            <span class="notice-num">${escHtml(it.num)}</span>
+            <span>${escHtml(it.displayTitle)}</span>
+          </li>
+        `).join('');
+      });
+    }
+
+    async function renderPosts() {
+      const listEl = document.getElementById('postsList');
+      const kw = (document.getElementById('postSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = allPosts.filter(p => {
+        if (!p || !p.title) return false;
+        if (currentCat !== '全部推荐' && (p.cat || '玩机教程') !== currentCat) return false;
+        if (currentTag) {
+          const hayTag = `${p.cat || ''} ${p.title || ''} ${p.desc || ''}`.toLowerCase();
+          if (!hayTag.includes(currentTag.toLowerCase())) return false;
+        }
+        if (kw) {
+          const plainContent = stripHtmlToText(p.content);
+          const hay = `${p.title || ''} ${p.desc || ''} ${p.cat || ''} ${plainContent}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state">${currentLang === 'en' ? 'No matching articles found.' : '没有找到匹配的文章'}</div>`;
+        return;
+      }
+
+      const cardsData = await Promise.all(filtered.map(async (p, i) => {
+        const rawExcerpt = p.desc || stripHtmlToText(p.content) || '点击查看详细内容与下载说明。';
+        const title = currentLang === 'en' ? await translateDynamicText(p.title, 'en') : p.title;
+        const excerpt = currentLang === 'en' ? await translateDynamicText(rawExcerpt, 'en') : rawExcerpt;
+        const cat = currentLang === 'en' ? await translateDynamicText(p.cat || '玩机教程', 'en') : (p.cat || '玩机教程');
+        return { post: p, index: i, title, excerpt, cat };
+      }));
+
+      listEl.innerHTML = cardsData.map(({ post: p, index: i, title, excerpt, cat }) => {
+        const links = Array.isArray(p.panLinks) ? p.panLinks : [];
+        const viewsCount = 120 + ((Number(p.id) || (i + 1) * 17) % 380);
+        const thumbInner = p.imgUrl
+          ? renderMediaHtml(p.imgUrl, {
+              maxWidth: 184,
+              maxHeight: 120,
+              controls: false,
+              autoplay: false,
+              loop: false,
+              muted: true,
+              alt: title
+            })
+          : `<div class="feed-thumb-placeholder">📄</div>`;
+
+        return `
+          <article class="feed-card">
+            <div class="feed-thumb-box" onclick="openArticleModal(${Number(p.id)})">
+              <span class="feed-thumb-badge">${escHtml(cat)}</span>
+              ${thumbInner}
+            </div>
+            <div class="feed-body">
+              <h2 class="feed-title" onclick="openArticleModal(${Number(p.id)})">
+                ${i === 0 ? `<span class="feed-pin-tag">${currentLang === 'en' ? 'PIN' : '推荐'}</span>` : ''}
+                <span>${escHtml(title)}</span>
+              </h2>
+              <p class="feed-excerpt">${escHtml(excerpt)}</p>
+              <div class="feed-meta">
+                <div class="feed-meta-left">
+                  <span>👤 ${currentLang === 'en' ? 'RJCT' : '软件茶谈'}</span>
+                  <span>🕒 ${escHtml(p.date || '')}</span>
+                  <span>💬 ${viewsCount}</span>
+                  ${links.length ? `<span>📦 ${links.length}</span>` : ''}
+                </div>
+                <button type="button" class="read-link-btn" onclick="openArticleModal(${Number(p.id)})">${currentLang === 'en' ? 'Details →' : '查看详情 →'}</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function openArticleModal(id) {
+      const post = allPosts.find(p => Number(p.id) === Number(id));
+      if (!post) return;
+
+      const title = currentLang === 'en' ? await translateDynamicText(post.title || '', 'en') : (post.title || '');
+      const cat = currentLang === 'en' ? await translateDynamicText(post.cat || '玩机教程', 'en') : (post.cat || '玩机教程');
+      const plainBody = stripHtmlToText(post.content || '');
+      const bodyHtml = currentLang === 'en' && plainBody
+        ? `<p>${escHtml(await translateDynamicText(plainBody, 'en'))}</p>`
+        : (post.content || '');
+
+      document.getElementById('modalPostMeta').innerHTML = `
+        <span>${escHtml(cat)}</span>
+        <span>·</span>
+        <span>${escHtml(post.date || '')}</span>
+      `;
+      document.getElementById('modalPostTitle').textContent = title;
+
+      const mediaBlock = post.imgUrl
+        ? `<div class="modal-media-box">${renderMediaHtml(post.imgUrl, {
+            maxWidth: post.mediaMaxWidth || 680,
+            maxHeight: post.mediaMaxHeight || 440,
+            controls: true,
+            alt: title
+          })}</div>`
+        : '';
+
+      const links = Array.isArray(post.panLinks) ? post.panLinks : [];
+      const linksBlock = links.length
+        ? `
+          <div class="download-panel">
+            <h4>📦 ${currentLang === 'en' ? 'Downloads & Links' : '相关下载与跳转链接'}</h4>
+            ${links.map(lk => {
+              const safeUrl = escHtml(lk.url || '');
+              const isInternal = String(lk.url || '').startsWith('/');
+              const codeBtn = lk.code
+                ? `<button type="button" class="btn-sm-ghost" onclick="copyText('${escHtml(lk.code)}', '已复制提取码：${escHtml(lk.code)}')">${currentLang === 'en' ? 'Code' : '提取码'}：${escHtml(lk.code)}</button>`
+                : '';
+              const openBtn = isInternal
+                ? `<a class="btn-sm-blue" href="${safeUrl}">${currentLang === 'en' ? 'Open →' : '立即前往 →'}</a>`
+                : `<a class="btn-sm-blue" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${currentLang === 'en' ? 'Visit ↗' : '打开链接 ↗'}</a>`;
+              return `
+                <div class="download-row">
+                  <strong>${escHtml(lk.name || '资源下载')}</strong>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    ${codeBtn}
+                    ${openBtn}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `
+        : '';
+
+      document.getElementById('modalPostBody').innerHTML = `
+        ${mediaBlock}
+        <div>${bodyHtml}</div>
+        ${linksBlock}
+      `;
+
+      const modal = document.getElementById('articleModal');
+      modal.classList.add('show');
+      const vid = modal.querySelector('video');
+      if (vid) vid.play().catch(() => {});
+    }
+
+    function closeArticleModal() {
+      const modal = document.getElementById('articleModal');
+      if (!modal) return;
+      const vid = modal.querySelector('video');
+      if (vid) vid.pause();
+      modal.classList.remove('show');
+    }
+
+    async function loadSiteConfig() {
+      try {
+        const res = await fetch('/api/config', { cache: 'no-store' });
+        if (!res.ok) return;
+        const cfg = await res.json();
+        window.__latestConfig = cfg;
+        applySiteAppearance(cfg);
+        fillAdminFormFromCurrent(cfg);
+        await applyDynamicTranslations();
+        await renderTopNavMenus();
+      } catch (e) {}
+    }
+
+    async function loadPosts() {
       try {
         const res = await fetch('/api/posts', { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data) && data.length) {
-            POSTS = data;
-          }
+          allPosts = Array.isArray(data) ? data : [];
         }
-      } catch (e) {}
+      } catch (e) {
+        allPosts = [];
+      }
+      renderNotices();
+      renderTagCloud();
       renderPosts();
     }
 
-    loadCloudPosts();
+    (function handleRedirectLoginParam() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('login') === '1') {
+        openAuthModal('login');
+      }
+      const rawRedirect = params.get('redirect');
+      if (rawRedirect) {
+        try {
+          const target = new URL(rawRedirect);
+          if (target.hostname === 'rjct.top' || target.hostname.endsWith('.rjct.top')) {
+            window.__postLoginRedirect = target.toString();
+          }
+        } catch (e) {}
+      }
+    })();
+
+    applyStaticI18n();
+    renderTopNavMenus();
+    syncAdminHashVisibility();
+    checkCurrentUser();
+    loadSiteConfig();
+    loadPosts();
   </script>
 </body>
 </html>
