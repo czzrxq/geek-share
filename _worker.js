@@ -30,9 +30,9 @@ const DEFAULT_POSTS = [
     desc: '详细图文说明如何安全在 App Store 商店内登录共享账号下载海外应用，避免在系统设置登录引发风险。',
     content: '<p><b>重要提醒：</b>使用共享账号务必只在 <b>App Store（应用商店）</b> 右上角头像处登录，切勿在系统【设置 / iCloud】登录。</p><p>点击顶部导航栏「共享账号 & 换区」即可实时查看可用账号状态，或使用换区助手直达各国家/地区商店。</p>',
     imgUrl: '',
-    panName: '站内直达工具',
-    panUrl: '/apple-tools',
-    panCode: ''
+    panLinks: [
+      { name: '站内共享账号与换区工具', url: '/apple-tools', code: '' }
+    ]
   },
   {
     id: 2,
@@ -42,9 +42,7 @@ const DEFAULT_POSTS = [
     desc: '精选窗口管理、菜单栏清理、截图贴图与解压缩工具，不占后台资源，提升日常办公效率。',
     content: '<p>推荐组合：Raycast（启动器）+ Rectangle（分屏）+ Shottr（截图）+ Keka（解压）。</p>',
     imgUrl: '',
-    panName: '',
-    panUrl: '',
-    panCode: ''
+    panLinks: []
   },
   {
     id: 3,
@@ -54,9 +52,7 @@ const DEFAULT_POSTS = [
     desc: '无广告捆绑的本地搜索、视频播放、系统清理与下载工具整理，装机一键配齐。',
     content: '<p>推荐清单：Everything（秒搜文件）、PotPlayer（本地解码播放）、7-Zip（高压缩比解压）、Motrix（多线程下载）。</p>',
     imgUrl: '',
-    panName: '',
-    panUrl: '',
-    panCode: ''
+    panLinks: []
   }
 ];
 
@@ -132,11 +128,27 @@ function sanitizeSafeUrl(raw) {
   return '';
 }
 
+function sanitizePanLinks(obj) {
+  let rawLinks = Array.isArray(obj.panLinks) ? obj.panLinks : [];
+  if (!rawLinks.length && obj.panUrl) {
+    rawLinks = [{ name: obj.panName || '', url: obj.panUrl, code: obj.panCode || '' }];
+  }
+  return rawLinks.slice(0, 20).map((lk) => {
+    const item = lk && typeof lk === 'object' ? lk : {};
+    return {
+      name: typeof item.name === 'string' ? item.name.trim().slice(0, 50) : '',
+      url: sanitizeSafeUrl(item.url),
+      code: typeof item.code === 'string' ? item.code.trim().slice(0, 40) : ''
+    };
+  }).filter(lk => lk.url);
+}
+
 function sanitizePosts(rawList) {
   if (!Array.isArray(rawList)) return [];
   const today = new Date().toISOString().slice(0, 10);
   return rawList.slice(0, 100).map((item, idx) => {
     const obj = item && typeof item === 'object' ? item : {};
+    const panLinks = sanitizePanLinks(obj);
     return {
       id: Number(obj.id) || (Date.now() + idx),
       cat: typeof obj.cat === 'string' && obj.cat.trim() ? obj.cat.trim().slice(0, 30) : '玩机教程',
@@ -145,9 +157,7 @@ function sanitizePosts(rawList) {
       desc: typeof obj.desc === 'string' ? obj.desc.trim().slice(0, 400) : '',
       content: typeof obj.content === 'string' ? obj.content.trim().slice(0, 80000) : '',
       imgUrl: typeof obj.imgUrl === 'string' ? obj.imgUrl.trim().slice(0, MAX_SINGLE_IMAGE_CHARS) : '',
-      panName: typeof obj.panName === 'string' ? obj.panName.trim().slice(0, 40) : '',
-      panUrl: sanitizeSafeUrl(obj.panUrl),
-      panCode: typeof obj.panCode === 'string' ? obj.panCode.trim().slice(0, 40) : ''
+      panLinks
     };
   }).filter(p => p.title);
 }
