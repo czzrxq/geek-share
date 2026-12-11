@@ -367,7 +367,6 @@
       font-size: 14px;
     }
 
-    /* 文章详情弹窗 */
     .article-mask {
       position: fixed;
       inset: 0;
@@ -528,7 +527,7 @@
 
       <div class="header-actions">
         <a class="cta-btn" href="/apple-tools">🔑 共享账号 &amp; 换区</a>
-        <a class="ghost-btn" href="/apple-tools#admin">⚙️ 管理后台</a>
+        <a class="ghost-btn" id="adminHeaderBtn" href="/apple-tools#admin" style="display:none;">⚙️ 管理后台</a>
         <button type="button" class="ghost-btn" id="themeBtn" onclick="toggleTheme()" title="切换浅色/深色模式">🌙</button>
       </div>
     </div>
@@ -593,6 +592,32 @@
     let currentCat = '全部推荐';
     let allPosts = [];
     let toastTimer = null;
+
+    function syncHeaderAdminVisibility() {
+      const btn = document.getElementById('adminHeaderBtn');
+      if (!btn) return;
+      const isAdminHash = window.location.hash === '#admin';
+      try {
+        if (isAdminHash) {
+          sessionStorage.setItem('appleToolsAdminUnlocked', '1');
+        }
+      } catch (e) {}
+
+      let unlocked = isAdminHash;
+      if (!unlocked) {
+        try {
+          unlocked = sessionStorage.getItem('appleToolsAdminUnlocked') === '1';
+        } catch (e) {
+          unlocked = false;
+        }
+      }
+      btn.style.display = unlocked ? 'inline-flex' : 'none';
+    }
+
+    syncHeaderAdminVisibility();
+    window.addEventListener('hashchange', syncHeaderAdminVisibility);
+    window.addEventListener('storage', syncHeaderAdminVisibility);
+    window.addEventListener('focus', syncHeaderAdminVisibility);
 
     function applyTheme(isDark) {
       document.body.classList.toggle('dark', isDark);
