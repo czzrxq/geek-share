@@ -6,10 +6,11 @@ const ALLOWED_ACCOUNT_ORIGINS = new Set([
 ]);
 
 const MAX_ACCOUNT_BODY_BYTES = 512 * 1024;
-const MAX_CONFIG_BODY_BYTES = 15 * 1024 * 1024;
-const MAX_SINGLE_IMAGE_CHARS = 14 * 1024 * 1024;
-const MAX_POSTS_BODY_BYTES = 20 * 1024 * 1024;
+const MAX_CONFIG_BODY_BYTES = 45 * 1024 * 1024;
+const MAX_SINGLE_MEDIA_CHARS = 35 * 1024 * 1024;
+const MAX_POSTS_BODY_BYTES = 45 * 1024 * 1024;
 const MAX_AUTH_BODY_BYTES = 32 * 1024;
+const MAX_CODE_ATTEMPTS = 5;
 
 // 子域名强制登录开关（true = 除 PUBLIC_SUBDOMAINS 外所有 *.rjct.top 子域名必须先在 rjct.top 登录）
 const SUBDOMAIN_REQUIRE_AUTH = true;
@@ -20,10 +21,14 @@ const DEFAULT_SITE_CONFIG = {
   wxTitle: '📱 关注微信公众号：MacOS管家',
   wxDesc: '微信扫一扫或长按识别右侧二维码关注，获取最新可用海外苹果 ID 通知、Mac 精品软件与实用教程，防失联必备！',
   wxQrUrl: '',
+  wxQrMaxWidth: 320,
   wxQrMaxHeight: 110,
   regionQrUrl: '',
   regionQrMaxWidth: 260,
+  regionQrMaxHeight: 320,
   guideImgUrl: '',
+  guideImgMaxWidth: 560,
+  guideImgMaxHeight: 520,
   faqItems: []
 };
 
@@ -36,6 +41,8 @@ const DEFAULT_POSTS = [
     desc: '详细图文说明如何安全在 App Store 商店内登录共享账号下载海外应用，避免在系统设置登录引发风险。',
     content: '<p><b>重要提醒：</b>使用共享账号务必只在 <b>App Store（应用商店）</b> 右上角头像处登录，切勿在系统【设置 / iCloud】登录。</p><p>点击顶部导航栏「共享账号 & 换区」即可实时查看可用账号状态，或使用换区助手直达各国家/地区商店。</p>',
     imgUrl: '',
+    mediaMaxWidth: 640,
+    mediaMaxHeight: 360,
     panLinks: [
       { name: '站内共享账号与换区工具', url: '/apple-tools', code: '' }
     ]
@@ -48,6 +55,8 @@ const DEFAULT_POSTS = [
     desc: '精选窗口管理、菜单栏清理、截图贴图与解压缩工具，不占后台资源，提升日常办公效率。',
     content: '<p>推荐组合：Raycast（启动器）+ Rectangle（分屏）+ Shottr（截图）+ Keka（解压）。</p>',
     imgUrl: '',
+    mediaMaxWidth: 640,
+    mediaMaxHeight: 360,
     panLinks: []
   },
   {
@@ -58,13 +67,24 @@ const DEFAULT_POSTS = [
     desc: '无广告捆绑的本地搜索、视频播放、系统清理与下载工具整理，装机一键配齐。',
     content: '<p>推荐清单：Everything（秒搜文件）、PotPlayer（本地解码播放）、7-Zip（高压缩比解压）、Motrix（多线程下载）。</p>',
     imgUrl: '',
+    mediaMaxWidth: 640,
+    mediaMaxHeight: 360,
     panLinks: []
   }
 ];
 
 function getAccountCorsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
-  const allowOrigin = ALLOWED_ACCOUNT_ORIGINS.has(origin) || origin.endsWith('.rjct.top')
+  let isAllowedSubdomain = false;
+  try {
+    if (origin) {
+      const u = new URL(origin);
+      isAllowedSubdomain = u.hostname === 'rjct.top' || u.hostname.endsWith('.rjct.top');
+    }
+  } catch (e) {
+    isAllowedSubdomain = false;
+  }
+  const allowOrigin = ALLOWED_ACCOUNT_ORIGINS.has(origin) || isAllowedSubdomain
     ? origin
     : 'https://rjct.top';
   return {
@@ -88,6 +108,16 @@ function constantTimeEqual(a, b) {
     diff |= bufA[i] ^ bufB[i];
   }
   return diff === 0;
+}
+
+function sanitizeSafeHtml(rawHtml, maxLen = 80000) {
+  let html = typeof rawHtml === 'string' ? rawHtml.trim().slice(0, maxLen) : '';
+  if (!html) return '';
+  html = html.replace(/<\s*(script|style|iframe|object|embed|form|meta|link)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
+  html = html.replace(/<\s*(script|style|iframe|object|embed|form|meta|link)[^>]*\/?>/gi, '');
+  html = html.replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  html = html.replace(/(href|src)\s*=\s*(['"]?)\s*javascript:[^'">\s]*\2/gi, '$1="#"');
+  return html;
 }
 
 function sanitizeAccounts(rawList) {
@@ -128,15 +158,20 @@ function sanitizeFaqItems(rawFaqs) {
 
 function sanitizeSiteConfig(raw) {
   const obj = raw && typeof raw === 'object' ? raw : {};
+  const cleanAlert = sanitizeSafeHtml(obj.alertHtml, 1500);
   return {
-    alertHtml: typeof obj.alertHtml === 'string' && obj.alertHtml.trim() ? obj.alertHtml.trim().slice(0, 1500) : DEFAULT_SITE_CONFIG.alertHtml,
+    alertHtml: cleanAlert || DEFAULT_SITE_CONFIG.alertHtml,
     wxTitle: typeof obj.wxTitle === 'string' && obj.wxTitle.trim() ? obj.wxTitle.trim().slice(0, 150) : DEFAULT_SITE_CONFIG.wxTitle,
     wxDesc: typeof obj.wxDesc === 'string' && obj.wxDesc.trim() ? obj.wxDesc.trim().slice(0, 600) : DEFAULT_SITE_CONFIG.wxDesc,
-    wxQrUrl: typeof obj.wxQrUrl === 'string' ? obj.wxQrUrl.trim().slice(0, MAX_SINGLE_IMAGE_CHARS) : '',
-    wxQrMaxHeight: clampNum(obj.wxQrMaxHeight, 48, 400, DEFAULT_SITE_CONFIG.wxQrMaxHeight),
-    regionQrUrl: typeof obj.regionQrUrl === 'string' ? obj.regionQrUrl.trim().slice(0, MAX_SINGLE_IMAGE_CHARS) : '',
-    regionQrMaxWidth: clampNum(obj.regionQrMaxWidth, 120, 450, DEFAULT_SITE_CONFIG.regionQrMaxWidth),
-    guideImgUrl: typeof obj.guideImgUrl === 'string' ? obj.guideImgUrl.trim().slice(0, MAX_SINGLE_IMAGE_CHARS) : '',
+    wxQrUrl: typeof obj.wxQrUrl === 'string' ? obj.wxQrUrl.trim().slice(0, MAX_SINGLE_MEDIA_CHARS) : '',
+    wxQrMaxWidth: clampNum(obj.wxQrMaxWidth, 40, 1200, DEFAULT_SITE_CONFIG.wxQrMaxWidth),
+    wxQrMaxHeight: clampNum(obj.wxQrMaxHeight, 40, 1200, DEFAULT_SITE_CONFIG.wxQrMaxHeight),
+    regionQrUrl: typeof obj.regionQrUrl === 'string' ? obj.regionQrUrl.trim().slice(0, MAX_SINGLE_MEDIA_CHARS) : '',
+    regionQrMaxWidth: clampNum(obj.regionQrMaxWidth, 40, 1200, DEFAULT_SITE_CONFIG.regionQrMaxWidth),
+    regionQrMaxHeight: clampNum(obj.regionQrMaxHeight, 40, 1200, DEFAULT_SITE_CONFIG.regionQrMaxHeight),
+    guideImgUrl: typeof obj.guideImgUrl === 'string' ? obj.guideImgUrl.trim().slice(0, MAX_SINGLE_MEDIA_CHARS) : '',
+    guideImgMaxWidth: clampNum(obj.guideImgMaxWidth, 40, 1200, DEFAULT_SITE_CONFIG.guideImgMaxWidth),
+    guideImgMaxHeight: clampNum(obj.guideImgMaxHeight, 40, 1200, DEFAULT_SITE_CONFIG.guideImgMaxHeight),
     faqItems: sanitizeFaqItems(obj.faqItems)
   };
 }
@@ -144,7 +179,7 @@ function sanitizeSiteConfig(raw) {
 function sanitizeSafeUrl(raw) {
   const s = typeof raw === 'string' ? raw.trim().slice(0, 800) : '';
   if (!s) return '';
-  if (s.startsWith('/')) return s;
+  if (s.startsWith('/') && !s.startsWith('//')) return s;
   if (/^https?:\/\//i.test(s)) return s;
   return '';
 }
@@ -176,8 +211,10 @@ function sanitizePosts(rawList) {
       date: typeof obj.date === 'string' && obj.date.trim() ? obj.date.trim().slice(0, 20) : today,
       title: typeof obj.title === 'string' ? obj.title.trim().slice(0, 160) : '',
       desc: typeof obj.desc === 'string' ? obj.desc.trim().slice(0, 400) : '',
-      content: typeof obj.content === 'string' ? obj.content.trim().slice(0, 80000) : '',
-      imgUrl: typeof obj.imgUrl === 'string' ? obj.imgUrl.trim().slice(0, MAX_SINGLE_IMAGE_CHARS) : '',
+      content: sanitizeSafeHtml(obj.content, 80000),
+      imgUrl: typeof obj.imgUrl === 'string' ? obj.imgUrl.trim().slice(0, MAX_SINGLE_MEDIA_CHARS) : '',
+      mediaMaxWidth: clampNum(obj.mediaMaxWidth, 40, 1200, 640),
+      mediaMaxHeight: clampNum(obj.mediaMaxHeight, 40, 1200, 360),
       panLinks
     };
   }).filter(p => p.title);
@@ -243,6 +280,18 @@ function generateToken() {
 function generate6DigitCode() {
   const num = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
   return String(num).padStart(6, '0');
+}
+
+async function recordAndCheckCodeFailure(env, failKey, codeKey) {
+  const prev = Number((await env.ACCOUNT_KV.get(failKey)) || '0') || 0;
+  const next = prev + 1;
+  if (next >= MAX_CODE_ATTEMPTS) {
+    await env.ACCOUNT_KV.delete(codeKey);
+    await env.ACCOUNT_KV.delete(failKey);
+    return true;
+  }
+  await env.ACCOUNT_KV.put(failKey, String(next), { expirationTtl: 900 });
+  return false;
 }
 
 async function sendCodeEmail(env, toEmail, code, sceneText = '账户验证') {
@@ -314,6 +363,7 @@ async function handleAuthRoutes(request, env, accHeaders) {
 
     const code = generate6DigitCode();
     await env.ACCOUNT_KV.put(`auth:regcode:${email}`, code, { expirationTtl: 900 });
+    await env.ACCOUNT_KV.delete(`auth:regfail:${email}`);
     await env.ACCOUNT_KV.put(rateKey, '1', { expirationTtl: 60 });
 
     try {
@@ -336,9 +386,12 @@ async function handleAuthRoutes(request, env, accHeaders) {
     if (!code) return jsonRes({ error: '请输入邮箱验证码' }, 400);
     if (password.length < 6 || password.length > 128) return jsonRes({ error: '密码长度需在 6~128 位之间' }, 400);
 
-    const savedCode = await env.ACCOUNT_KV.get(`auth:regcode:${email}`);
+    const codeKey = `auth:regcode:${email}`;
+    const failKey = `auth:regfail:${email}`;
+    const savedCode = await env.ACCOUNT_KV.get(codeKey);
     if (!savedCode || !constantTimeEqual(savedCode, code)) {
-      return jsonRes({ error: '注册验证码错误或已过期' }, 400);
+      const locked = savedCode ? await recordAndCheckCodeFailure(env, failKey, codeKey) : false;
+      return jsonRes({ error: locked ? '输错次数过多，验证码已失效，请重新获取' : '注册验证码错误或已过期' }, 400);
     }
 
     const userKey = `auth:user:${email}`;
@@ -348,7 +401,8 @@ async function handleAuthRoutes(request, env, accHeaders) {
     const passwordHash = await hashPassword(password);
     const userObj = { email, passwordHash, createdAt: new Date().toISOString() };
     await env.ACCOUNT_KV.put(userKey, JSON.stringify(userObj));
-    await env.ACCOUNT_KV.delete(`auth:regcode:${email}`);
+    await env.ACCOUNT_KV.delete(codeKey);
+    await env.ACCOUNT_KV.delete(failKey);
 
     const token = generateToken();
     await env.ACCOUNT_KV.put(`auth:session:${token}`, JSON.stringify({ email }), { expirationTtl: 60 * 60 * 24 * 7 });
@@ -404,6 +458,7 @@ async function handleAuthRoutes(request, env, accHeaders) {
 
     const code = generate6DigitCode();
     await env.ACCOUNT_KV.put(`auth:reset:${email}`, code, { expirationTtl: 900 });
+    await env.ACCOUNT_KV.delete(`auth:resetfail:${email}`);
     await env.ACCOUNT_KV.put(rateKey, '1', { expirationTtl: 60 });
 
     try {
@@ -425,9 +480,12 @@ async function handleAuthRoutes(request, env, accHeaders) {
     if (!email || !code) return jsonRes({ error: '请填写邮箱和验证码' }, 400);
     if (newPassword.length < 6 || newPassword.length > 128) return jsonRes({ error: '新密码长度需在 6~128 位之间' }, 400);
 
-    const savedCode = await env.ACCOUNT_KV.get(`auth:reset:${email}`);
+    const codeKey = `auth:reset:${email}`;
+    const failKey = `auth:resetfail:${email}`;
+    const savedCode = await env.ACCOUNT_KV.get(codeKey);
     if (!savedCode || !constantTimeEqual(savedCode, code)) {
-      return jsonRes({ error: '验证码错误或已过期' }, 400);
+      const locked = savedCode ? await recordAndCheckCodeFailure(env, failKey, codeKey) : false;
+      return jsonRes({ error: locked ? '输错次数过多，验证码已失效，请重新获取' : '验证码错误或已过期' }, 400);
     }
 
     const userKey = `auth:user:${email}`;
@@ -437,7 +495,8 @@ async function handleAuthRoutes(request, env, accHeaders) {
     rawUser.passwordHash = await hashPassword(newPassword);
     rawUser.updatedAt = new Date().toISOString();
     await env.ACCOUNT_KV.put(userKey, JSON.stringify(rawUser));
-    await env.ACCOUNT_KV.delete(`auth:reset:${email}`);
+    await env.ACCOUNT_KV.delete(codeKey);
+    await env.ACCOUNT_KV.delete(failKey);
 
     return jsonRes({ ok: true }, 200);
   }
@@ -462,9 +521,9 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
-    // 未登录访问 *.rjct.top 子域名时，拦截并跳转到 rjct.top 注册/登录
+    // 未登录访问 *.rjct.top 子域名页面时，拦截并跳转到 rjct.top 注册/登录（放行 /api/ 接口）
     const isSubdomain = hostname.endsWith('.rjct.top') && !PUBLIC_SUBDOMAINS.has(hostname);
-    if (SUBDOMAIN_REQUIRE_AUTH && isSubdomain && !path.startsWith('/api/auth/')) {
+    if (SUBDOMAIN_REQUIRE_AUTH && isSubdomain && !path.startsWith('/api/')) {
       const authUser = await getAuthenticatedUser(request, env);
       if (!authUser) {
         const loginUrl = new URL('https://rjct.top/apple-tools');
@@ -527,7 +586,7 @@ export default {
           try {
             const rawText = await request.text();
             if (new TextEncoder().encode(rawText).length > MAX_CONFIG_BODY_BYTES) {
-              return new Response(JSON.stringify({ error: '图片总大小超过 10MB 限制，请重新选择图片' }), { status: 413, headers: accHeaders });
+              return new Response(JSON.stringify({ error: '配置与媒体总大小超出限制，请精简后再保存' }), { status: 413, headers: accHeaders });
             }
             body = JSON.parse(rawText);
           } catch (err) {
@@ -562,7 +621,7 @@ export default {
           try {
             const rawText = await request.text();
             if (new TextEncoder().encode(rawText).length > MAX_POSTS_BODY_BYTES) {
-              return new Response(JSON.stringify({ error: '文章与图片数据过大，请压缩后再保存' }), { status: 413, headers: accHeaders });
+              return new Response(JSON.stringify({ error: '文章与媒体数据过大，请精简后再保存' }), { status: 413, headers: accHeaders });
             }
             body = JSON.parse(rawText);
           } catch (err) {
