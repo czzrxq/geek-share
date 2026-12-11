@@ -8,7 +8,7 @@ const ALLOWED_ACCOUNT_ORIGINS = new Set([
 const MAX_ACCOUNT_BODY_BYTES = 512 * 1024;
 const MAX_CONFIG_BODY_BYTES = 15 * 1024 * 1024;
 const MAX_SINGLE_IMAGE_CHARS = 14 * 1024 * 1024;
-const MAX_POSTS_BODY_BYTES = 2 * 1024 * 1024;
+const MAX_POSTS_BODY_BYTES = 20 * 1024 * 1024;
 
 const DEFAULT_SITE_CONFIG = {
   alertHtml: '🔴 <b>重要提醒：</b>使用共享账号必须从 <b>App Store（应用商店）</b> 登录，千万不要在手机【设置 / iCloud】中登录，否则可能导致锁机或隐私泄露！',
@@ -28,7 +28,11 @@ const DEFAULT_POSTS = [
     date: '2026-12-10',
     title: '海外共享 Apple ID 正确登录与 App Store 换区完整教程',
     desc: '详细图文说明如何安全在 App Store 商店内登录共享账号下载海外应用，避免在系统设置登录引发风险。',
-    content: '<p><b>重要提醒：</b>使用共享账号务必只在 <b>App Store（应用商店）</b> 右上角头像处登录，切勿在系统【设置 / iCloud】登录。</p><p>点击顶部导航栏「共享账号 & 换区」即可实时查看可用账号状态，或使用换区助手直达各国家/地区商店。</p>'
+    content: '<p><b>重要提醒：</b>使用共享账号务必只在 <b>App Store（应用商店）</b> 右上角头像处登录，切勿在系统【设置 / iCloud】登录。</p><p>点击顶部导航栏「共享账号 & 换区」即可实时查看可用账号状态，或使用换区助手直达各国家/地区商店。</p>',
+    imgUrl: '',
+    panName: '站内直达工具',
+    panUrl: '/apple-tools',
+    panCode: ''
   },
   {
     id: 2,
@@ -36,7 +40,11 @@ const DEFAULT_POSTS = [
     date: '2026-12-09',
     title: 'macOS 装机必备效率工具合集（轻量纯净版）',
     desc: '精选窗口管理、菜单栏清理、截图贴图与解压缩工具，不占后台资源，提升日常办公效率。',
-    content: '<p>推荐组合：Raycast（启动器）+ Rectangle（分屏）+ Shottr（截图）+ Keka（解压）。</p>'
+    content: '<p>推荐组合：Raycast（启动器）+ Rectangle（分屏）+ Shottr（截图）+ Keka（解压）。</p>',
+    imgUrl: '',
+    panName: '',
+    panUrl: '',
+    panCode: ''
   },
   {
     id: 3,
@@ -44,7 +52,11 @@ const DEFAULT_POSTS = [
     date: '2026-12-08',
     title: 'Windows 常用开源免费装机软件推荐清单',
     desc: '无广告捆绑的本地搜索、视频播放、系统清理与下载工具整理，装机一键配齐。',
-    content: '<p>推荐清单：Everything（秒搜文件）、PotPlayer（本地解码播放）、7-Zip（高压缩比解压）、Motrix（多线程下载）。</p>'
+    content: '<p>推荐清单：Everything（秒搜文件）、PotPlayer（本地解码播放）、7-Zip（高压缩比解压）、Motrix（多线程下载）。</p>',
+    imgUrl: '',
+    panName: '',
+    panUrl: '',
+    panCode: ''
   }
 ];
 
@@ -112,6 +124,14 @@ function sanitizeSiteConfig(raw) {
   };
 }
 
+function sanitizeSafeUrl(raw) {
+  const s = typeof raw === 'string' ? raw.trim().slice(0, 800) : '';
+  if (!s) return '';
+  if (s.startsWith('/')) return s;
+  if (/^https?:\/\//i.test(s)) return s;
+  return '';
+}
+
 function sanitizePosts(rawList) {
   if (!Array.isArray(rawList)) return [];
   const today = new Date().toISOString().slice(0, 10);
@@ -123,7 +143,11 @@ function sanitizePosts(rawList) {
       date: typeof obj.date === 'string' && obj.date.trim() ? obj.date.trim().slice(0, 20) : today,
       title: typeof obj.title === 'string' ? obj.title.trim().slice(0, 160) : '',
       desc: typeof obj.desc === 'string' ? obj.desc.trim().slice(0, 400) : '',
-      content: typeof obj.content === 'string' ? obj.content.trim().slice(0, 50000) : ''
+      content: typeof obj.content === 'string' ? obj.content.trim().slice(0, 80000) : '',
+      imgUrl: typeof obj.imgUrl === 'string' ? obj.imgUrl.trim().slice(0, MAX_SINGLE_IMAGE_CHARS) : '',
+      panName: typeof obj.panName === 'string' ? obj.panName.trim().slice(0, 40) : '',
+      panUrl: sanitizeSafeUrl(obj.panUrl),
+      panCode: typeof obj.panCode === 'string' ? obj.panCode.trim().slice(0, 40) : ''
     };
   }).filter(p => p.title);
 }
@@ -228,7 +252,7 @@ export default {
           try {
             const rawText = await request.text();
             if (new TextEncoder().encode(rawText).length > MAX_POSTS_BODY_BYTES) {
-              return new Response(JSON.stringify({ error: '文章数据过大' }), { status: 413, headers: accHeaders });
+              return new Response(JSON.stringify({ error: '文章与图片数据过大，请压缩后再保存' }), { status: 413, headers: accHeaders });
             }
             body = JSON.parse(rawText);
           } catch (err) {
