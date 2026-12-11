@@ -11,8 +11,10 @@ const DEFAULT_SITE_CONFIG = {
   alertHtml: '🔴 <b>重要提醒：</b>使用共享账号必须从 <b>App Store（应用商店）</b> 登录，千万不要在手机【设置 / iCloud】中登录，否则可能导致锁机或隐私泄露！',
   wxTitle: '📱 关注微信公众号：MacOS管家',
   wxDesc: '微信扫一扫或长按识别右侧二维码关注，获取最新可用海外苹果 ID 通知、Mac 精品软件与实用教程，防失联必备！',
-  wxQrUrl: 'https://id-data.pages.dev/wx.jpg',
-  guideImgUrl: 'https://id-data.pages.dev/1.jpeg'
+  wxQrUrl: '/wx.jpg',
+  guideImgUrl: '/1.jpeg',
+  bannerImgUrl: '/wx-banner.jpg',
+  bannerPos: 'bottom'
 };
 
 function getAccountCorsHeaders(request) {
@@ -61,12 +63,16 @@ function sanitizeAccounts(rawList) {
 
 function sanitizeSiteConfig(raw) {
   const obj = raw && typeof raw === 'object' ? raw : {};
+  const allowedPos = new Set(['top', 'above-alert', 'below-wx', 'bottom', 'hide']);
+  const pos = typeof obj.bannerPos === 'string' ? obj.bannerPos.trim() : '';
   return {
     alertHtml: typeof obj.alertHtml === 'string' && obj.alertHtml.trim() ? obj.alertHtml.trim().slice(0, 1000) : DEFAULT_SITE_CONFIG.alertHtml,
     wxTitle: typeof obj.wxTitle === 'string' && obj.wxTitle.trim() ? obj.wxTitle.trim().slice(0, 120) : DEFAULT_SITE_CONFIG.wxTitle,
     wxDesc: typeof obj.wxDesc === 'string' && obj.wxDesc.trim() ? obj.wxDesc.trim().slice(0, 500) : DEFAULT_SITE_CONFIG.wxDesc,
-    wxQrUrl: typeof obj.wxQrUrl === 'string' && obj.wxQrUrl.trim() ? obj.wxQrUrl.trim().slice(0, 500) : DEFAULT_SITE_CONFIG.wxQrUrl,
-    guideImgUrl: typeof obj.guideImgUrl === 'string' && obj.guideImgUrl.trim() ? obj.guideImgUrl.trim().slice(0, 500) : DEFAULT_SITE_CONFIG.guideImgUrl
+    wxQrUrl: typeof obj.wxQrUrl === 'string' ? obj.wxQrUrl.trim().slice(0, 500) : DEFAULT_SITE_CONFIG.wxQrUrl,
+    guideImgUrl: typeof obj.guideImgUrl === 'string' ? obj.guideImgUrl.trim().slice(0, 500) : DEFAULT_SITE_CONFIG.guideImgUrl,
+    bannerImgUrl: typeof obj.bannerImgUrl === 'string' ? obj.bannerImgUrl.trim().slice(0, 500) : DEFAULT_SITE_CONFIG.bannerImgUrl,
+    bannerPos: allowedPos.has(pos) ? pos : DEFAULT_SITE_CONFIG.bannerPos
   };
 }
 
