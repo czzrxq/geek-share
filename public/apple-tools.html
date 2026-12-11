@@ -202,23 +202,6 @@
     .apple-quick-desc { font-size: 11.5px; color: var(--text-sub); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .apple-quick-arrow { font-size: 13px; color: var(--text-sub); font-weight: 700; flex-shrink: 0; }
 
-    .custom-banner-slot {
-      max-width: 1000px;
-      margin: 0 auto 16px;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border-btn);
-      background: var(--bg-card);
-      display: none;
-    }
-    .custom-banner-slot img {
-      width: 100%;
-      max-height: 220px;
-      object-fit: cover;
-      display: block;
-    }
-
     .view-section { display: none; }
     .view-section.active { display: block; animation: fadeIn 0.22s ease; }
     @keyframes fadeIn {
@@ -249,11 +232,12 @@
     .wx-info h2 { font-size: 16px; margin-bottom: 6px; color: #10b981; }
     .wx-info p { font-size: 13px; color: var(--text-sub); line-height: 1.6; }
     .wx-qr {
-      width: 96px; height: 96px; border-radius: 8px;
+      width: 96px; height: 96px; max-width: 100%; border-radius: 10px;
       background: #fff; padding: 4px; border: 1px solid #e5e7eb;
       flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      transition: width 0.2s ease, height 0.2s ease;
     }
-    .wx-qr img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .wx-qr img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 6px; }
 
     .account-search-box { margin: 12px 0 16px; }
     .account-search-box input {
@@ -322,11 +306,17 @@
     .config-panel h4 { font-size: 14px; margin-bottom: 10px; color: #2563eb; }
     .config-field { margin-bottom: 10px; }
     .config-field label { display: block; font-size: 12px; color: var(--text-sub); margin-bottom: 4px; font-weight: 600; }
-    .config-field input, .config-field textarea, .config-field select {
+    .config-field input, .config-field textarea {
       width: 100%; padding: 8px 10px; border: 1px solid var(--border-btn);
       background: var(--bg-btn); color: var(--text-main); border-radius: 6px; font-size: 13px;
     }
     .config-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .size-preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .size-preset-btn {
+      background: var(--bg-btn); color: var(--text-sub); border: 1px solid var(--border-btn);
+      padding: 4px 9px; border-radius: 6px; font-size: 11.5px; cursor: pointer;
+    }
+    .size-preset-btn:hover { border-color: #2563eb; color: #2563eb; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     #adminBox .row input, #adminBox .row select, #adminBox .row textarea {
       flex: 1; min-width: 120px; padding: 8px 10px;
@@ -554,9 +544,6 @@
     </a>
   </div>
 
-  <!-- 位置1：顶部（快捷入口下方） -->
-  <div class="custom-banner-slot" id="bannerSlot-top"></div>
-
   <div class="modal-mask" id="guideModal" onclick="if(event.target===this) closeGuide()">
     <div class="modal-box">
       <button class="modal-close" onclick="closeGuide()" title="关闭">×</button>
@@ -589,9 +576,6 @@
         </select>
       </div>
 
-      <!-- 位置2：红色提醒框上方 -->
-      <div class="custom-banner-slot" id="bannerSlot-above-alert" style="margin-top:12px;"></div>
-
       <div class="alert-box" id="alertBoxContent" style="margin-top:12px;">
         🔴 <b>重要提醒：</b>使用共享账号必须从 <b>App Store（应用商店）</b> 登录，千万不要在手机【设置 / iCloud】中登录，否则可能导致锁机或隐私泄露！
       </div>
@@ -605,9 +589,6 @@
           <img id="wxQrImg" src="/wx.jpg" alt="二维码" />
         </div>
       </div>
-
-      <!-- 位置3：公众号卡片下方 -->
-      <div class="custom-banner-slot" id="bannerSlot-below-wx"></div>
 
       <div id="adminBox">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -628,7 +609,7 @@
           </div>
 
           <div class="config-panel">
-            <h4>📢 页面公告、二维码与自定义图片位置设置（实时生效）</h4>
+            <h4>📢 页面公告与右侧自定义图片（可任意调节大小）</h4>
             <div class="config-field">
               <label>红色重要提醒内容（支持基础 HTML 如 &lt;b&gt;加粗&lt;/b&gt;）</label>
               <textarea id="cfgAlertHtml" rows="2"></textarea>
@@ -643,31 +624,28 @@
             </div>
             <div class="config-grid-2">
               <div class="config-field">
-                <label>右侧二维码图片链接（填 /wx.jpg，留空则隐藏右侧框）</label>
-                <input type="text" id="cfgWxQrUrl" placeholder="/wx.jpg" />
+                <label>右侧图片链接（填 /wx.jpg 或 /wx-banner.jpg，留空则隐藏）</label>
+                <input type="text" id="cfgWxQrUrl" placeholder="/wx.jpg" oninput="previewRightBox()" />
               </div>
               <div class="config-field">
                 <label>复制账号后弹出的教程图片链接（填 /1.jpeg）</label>
                 <input type="text" id="cfgGuideImgUrl" placeholder="/1.jpeg" />
               </div>
             </div>
-            <div class="config-grid-2">
-              <div class="config-field">
-                <label>自定义横幅图片链接（填 /wx-banner.jpg）</label>
-                <input type="text" id="cfgBannerImgUrl" placeholder="/wx-banner.jpg" />
+            <div class="config-field">
+              <label>右侧图片显示尺寸（宽 × 高，单位 px，可随意调大调小）</label>
+              <div class="config-grid-2">
+                <input type="number" id="cfgWxQrWidth" min="40" max="600" placeholder="宽度 px（如 96 或 280）" oninput="previewRightBox()" />
+                <input type="number" id="cfgWxQrHeight" min="40" max="600" placeholder="高度 px（如 96 或 110）" oninput="previewRightBox()" />
               </div>
-              <div class="config-field">
-                <label>自定义横幅图片显示位置</label>
-                <select id="cfgBannerPos">
-                  <option value="bottom">账号列表下方（页面底部）</option>
-                  <option value="below-wx">公众号卡片下方（账号列表上方）</option>
-                  <option value="above-alert">红色重要提醒框上方</option>
-                  <option value="top">页面顶部（快捷入口卡片下方）</option>
-                  <option value="hide">隐藏不显示</option>
-                </select>
+              <div class="size-preset-row">
+                <button type="button" class="size-preset-btn" onclick="setRightSize(96, 96)">小正方形 96×96</button>
+                <button type="button" class="size-preset-btn" onclick="setRightSize(140, 140)">大正方形 140×140</button>
+                <button type="button" class="size-preset-btn" onclick="setRightSize(260, 96)">横幅卡片 260×96</button>
+                <button type="button" class="size-preset-btn" onclick="setRightSize(340, 120)">大横幅 340×120</button>
               </div>
             </div>
-            <button class="btn-green" onclick="saveSiteConfig()">💾 保存页面文案与图片位置</button>
+            <button class="btn-green" onclick="saveSiteConfig()">💾 保存页面文案与图片尺寸</button>
           </div>
 
           <div class="row">
@@ -708,9 +686,6 @@
       </div>
 
       <div class="grid" id="grid"></div>
-
-      <!-- 位置4：账号列表下方（页面底部） -->
-      <div class="custom-banner-slot" id="bannerSlot-bottom" style="margin-top:20px;"></div>
     </div>
   </section>
 
@@ -852,9 +827,9 @@
       wxTitle: '📱 关注微信公众号：MacOS管家',
       wxDesc: '微信扫一扫或长按识别右侧二维码关注，获取最新可用海外苹果 ID 通知、Mac 精品软件与实用教程，防失联必备！',
       wxQrUrl: '/wx.jpg',
-      guideImgUrl: '/1.jpeg',
-      bannerImgUrl: '/wx-banner.jpg',
-      bannerPos: 'bottom'
+      wxQrWidth: 96,
+      wxQrHeight: 96,
+      guideImgUrl: '/1.jpeg'
     };
 
     function escAttr(str) {
@@ -865,13 +840,43 @@
         .replace(/>/g, '&gt;');
     }
 
+    function renderRightBox(url, w, h) {
+      const qrBox = document.getElementById('wxQrBox');
+      const qrImg = document.getElementById('wxQrImg');
+      if (!qrBox || !qrImg) return;
+      const cleanUrl = String(url || '').trim();
+      const widthPx = Math.min(Math.max(Number(w) || 96, 40), 600);
+      const heightPx = Math.min(Math.max(Number(h) || 96, 40), 600);
+      if (cleanUrl) {
+        qrBox.style.display = 'flex';
+        qrBox.style.width = widthPx + 'px';
+        qrBox.style.height = heightPx + 'px';
+        qrImg.src = cleanUrl;
+      } else {
+        qrBox.style.display = 'none';
+      }
+    }
+
+    function previewRightBox() {
+      const u = document.getElementById('cfgWxQrUrl')?.value;
+      const w = document.getElementById('cfgWxQrWidth')?.value;
+      const h = document.getElementById('cfgWxQrHeight')?.value;
+      renderRightBox(u, w, h);
+    }
+
+    function setRightSize(w, h) {
+      const wEl = document.getElementById('cfgWxQrWidth');
+      const hEl = document.getElementById('cfgWxQrHeight');
+      if (wEl) wEl.value = w;
+      if (hEl) hEl.value = h;
+      previewRightBox();
+    }
+
     function applySiteConfigToDom(cfg) {
       siteConfig = { ...siteConfig, ...(cfg || {}) };
       const alertEl = document.getElementById('alertBoxContent');
       const titleEl = document.getElementById('wxTitleContent');
       const descEl = document.getElementById('wxDescContent');
-      const qrBox = document.getElementById('wxQrBox');
-      const qrImg = document.getElementById('wxQrImg');
       const qrModalImg = document.getElementById('qrModalImg');
       const guideImg = document.getElementById('guideModalImg');
 
@@ -879,43 +884,24 @@
       if (titleEl) titleEl.textContent = siteConfig.wxTitle;
       if (descEl) descEl.textContent = siteConfig.wxDesc;
 
-      if (qrBox && qrImg) {
-        if (siteConfig.wxQrUrl && siteConfig.wxQrUrl.trim()) {
-          qrBox.style.display = 'flex';
-          qrImg.src = siteConfig.wxQrUrl.trim();
-        } else {
-          qrBox.style.display = 'none';
-        }
-      }
+      renderRightBox(siteConfig.wxQrUrl, siteConfig.wxQrWidth, siteConfig.wxQrHeight);
       if (qrModalImg && siteConfig.wxQrUrl) qrModalImg.src = siteConfig.wxQrUrl.trim();
       if (guideImg && siteConfig.guideImgUrl) guideImg.src = siteConfig.guideImgUrl.trim();
-
-      ['top', 'above-alert', 'below-wx', 'bottom'].forEach(pos => {
-        const slot = document.getElementById(`bannerSlot-${pos}`);
-        if (!slot) return;
-        if (siteConfig.bannerPos === pos && siteConfig.bannerImgUrl && siteConfig.bannerImgUrl.trim()) {
-          slot.style.display = 'block';
-          slot.innerHTML = `<img src="${escAttr(siteConfig.bannerImgUrl.trim())}" alt="微信公众号推广" onerror="this.parentElement.style.display='none'" />`;
-        } else {
-          slot.style.display = 'none';
-          slot.innerHTML = '';
-        }
-      });
 
       const fAlert = document.getElementById('cfgAlertHtml');
       const fTitle = document.getElementById('cfgWxTitle');
       const fDesc = document.getElementById('cfgWxDesc');
       const fQr = document.getElementById('cfgWxQrUrl');
+      const fW = document.getElementById('cfgWxQrWidth');
+      const fH = document.getElementById('cfgWxQrHeight');
       const fGuide = document.getElementById('cfgGuideImgUrl');
-      const fBanner = document.getElementById('cfgBannerImgUrl');
-      const fPos = document.getElementById('cfgBannerPos');
       if (fAlert) fAlert.value = siteConfig.alertHtml;
       if (fTitle) fTitle.value = siteConfig.wxTitle;
       if (fDesc) fDesc.value = siteConfig.wxDesc;
       if (fQr) fQr.value = siteConfig.wxQrUrl;
+      if (fW) fW.value = siteConfig.wxQrWidth;
+      if (fH) fH.value = siteConfig.wxQrHeight;
       if (fGuide) fGuide.value = siteConfig.guideImgUrl;
-      if (fBanner) fBanner.value = siteConfig.bannerImgUrl;
-      if (fPos) fPos.value = siteConfig.bannerPos;
     }
 
     async function initSiteConfig() {
@@ -938,9 +924,9 @@
         wxTitle: document.getElementById('cfgWxTitle').value.trim(),
         wxDesc: document.getElementById('cfgWxDesc').value.trim(),
         wxQrUrl: document.getElementById('cfgWxQrUrl').value.trim(),
-        guideImgUrl: document.getElementById('cfgGuideImgUrl').value.trim(),
-        bannerImgUrl: document.getElementById('cfgBannerImgUrl').value.trim(),
-        bannerPos: document.getElementById('cfgBannerPos').value
+        wxQrWidth: Number(document.getElementById('cfgWxQrWidth').value) || 96,
+        wxQrHeight: Number(document.getElementById('cfgWxQrHeight').value) || 96,
+        guideImgUrl: document.getElementById('cfgGuideImgUrl').value.trim()
       };
       try {
         const res = await fetch('/api/config', {
@@ -952,8 +938,8 @@
           const data = await res.json();
           applySiteConfigToDom(data.config || payloadConfig);
           try { sessionStorage.setItem('appleToolsAdminPwd', password); } catch (e) {}
-          logAction('修改页面配置', '更新提醒/文案或图片位置');
-          tip('页面文案与图片位置已保存并全网生效！');
+          logAction('修改页面配置', '更新提醒/文案或右侧图片尺寸');
+          tip('已保存并全网生效！');
         } else {
           const err = await res.json().catch(() => ({}));
           tip(err.error || '保存配置失败');
