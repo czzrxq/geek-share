@@ -1323,6 +1323,27 @@
     let regCodeCountdownTimer = null;
     let codeCountdownTimer = null;
 
+    function isAllowedRedirectUrl(rawUrl) {
+      if (!rawUrl) return false;
+      try {
+        const parsed = new URL(rawUrl, window.location.origin);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+        const host = parsed.hostname.toLowerCase();
+        return host === 'rjct.top' || host.endsWith('.rjct.top');
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function handleRedirectAfterAuth() {
+      const params = new URLSearchParams(window.location.search);
+      const redirect = params.get('redirect');
+      if (isAllowedRedirectUrl(redirect)) {
+        const target = new URL(redirect, window.location.origin);
+        window.location.replace(target.toString());
+      }
+    }
+
     function getAuthToken() {
       try { return localStorage.getItem(AUTH_TOKEN_KEY) || ''; } catch (e) { return ''; }
     }
@@ -1452,6 +1473,7 @@
         setAuthSession(data.token, data.user);
         closeAuthModal();
         tip('注册成功，已自动登录');
+        handleRedirectAfterAuth();
       } catch (e) {
         tip('网络异常，请稍后重试');
       } finally {
@@ -1476,6 +1498,7 @@
         setAuthSession(data.token, data.user);
         closeAuthModal();
         tip('登录成功');
+        handleRedirectAfterAuth();
       } catch (e) {
         tip('网络异常，请稍后重试');
       } finally {
@@ -2757,6 +2780,14 @@ us,United States`;
     }
     window.addEventListener('hashchange', checkHashRoute);
     checkHashRoute();
+
+    (function checkAuthQueryParams() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('login') === '1' && !getAuthToken()) {
+        openAuthModal('login');
+        tip('请先登录或注册 rjct.top 账号后再继续访问');
+      }
+    })();
   </script>
 </body>
 </html>
