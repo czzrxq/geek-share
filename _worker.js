@@ -9,6 +9,7 @@ const MAX_ACCOUNT_BODY_BYTES = 512 * 1024;
 const MAX_CONFIG_BODY_BYTES = 15 * 1024 * 1024;
 const MAX_SINGLE_IMAGE_CHARS = 14 * 1024 * 1024;
 const MAX_POSTS_BODY_BYTES = 20 * 1024 * 1024;
+const MAX_AUTH_BODY_BYTES = 32 * 1024;
 
 const DEFAULT_SITE_CONFIG = {
   alertHtml: '🔴 <b>重要提醒：</b>使用共享账号必须从 <b>App Store（应用商店）</b> 登录，千万不要在手机【设置 / iCloud】中登录，否则可能导致锁机或隐私泄露！',
@@ -18,7 +19,8 @@ const DEFAULT_SITE_CONFIG = {
   wxQrMaxHeight: 110,
   regionQrUrl: '',
   regionQrMaxWidth: 260,
-  guideImgUrl: ''
+  guideImgUrl: '',
+  faqItems: []
 };
 
 const DEFAULT_POSTS = [
@@ -106,6 +108,17 @@ function clampNum(val, min, max, fallback) {
   return Math.min(Math.max(Math.round(n), min), max);
 }
 
+function sanitizeFaqItems(rawFaqs) {
+  if (!Array.isArray(rawFaqs)) return [];
+  return rawFaqs.slice(0, 50).map((it) => {
+    const obj = it && typeof it === 'object' ? it : {};
+    return {
+      q: typeof obj.q === 'string' ? obj.q.trim().slice(0, 300) : '',
+      a: typeof obj.a === 'string' ? obj.a.trim().slice(0, 2000) : ''
+    };
+  }).filter(it => it.q || it.a);
+}
+
 function sanitizeSiteConfig(raw) {
   const obj = raw && typeof raw === 'object' ? raw : {};
   return {
@@ -116,7 +129,8 @@ function sanitizeSiteConfig(raw) {
     wxQrMaxHeight: clampNum(obj.wxQrMaxHeight, 48, 400, DEFAULT_SITE_CONFIG.wxQrMaxHeight),
     regionQrUrl: typeof obj.regionQrUrl === 'string' ? obj.regionQrUrl.trim().slice(0, MAX_SINGLE_IMAGE_CHARS) : '',
     regionQrMaxWidth: clampNum(obj.regionQrMaxWidth, 120, 450, DEFAULT_SITE_CONFIG.regionQrMaxWidth),
-    guideImgUrl: typeof obj.guideImgUrl === 'string' ? obj.guideImgUrl.trim().slice(0, MAX_SINGLE_IMAGE_CHARS) : ''
+    guideImgUrl: typeof obj.guideImgUrl === 'string' ? obj.guideImgUrl.trim().slice(0, MAX_SINGLE_IMAGE_CHARS) : '',
+    faqItems: sanitizeFaqItems(obj.faqItems)
   };
 }
 
@@ -162,6 +176,210 @@ function sanitizePosts(rawList) {
   }).filter(p => p.title);
 }
 
+/* ================= 👤 用户注册 / 登录 / 注销 / 找回密码 ================= */
+async function hashPassword(password, saltHex) {
+  const enc = new TextEncoder();
+  const salt = saltHex
+    ? Uint8Array.from(saltHex.match(/.{1,2}/g).map(b => parseInt(b, 16)))
+    : crypto.getRandomValues(new Uint8Array(16));
+  const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+    keyMaterial,
+    256
+  );
+  const saltOut = [...salt].map(b => b.toString(16).padStart(2, '0')).join('');
+  const hashOut = [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+  return `${saltOut}:${hashOut}`;
+}
+
+async function verifyPassword(password, stored) {
+  const [saltHex, expectedHash] = String(stored || '').split(':');
+  if (!saltHex || !expectedHash) return false;
+  const computed = (await hashPassword(password, saltHex)).split(':')[1];
+  return constantTimeEqual(computed, expectedHash);
+}
+
+function generateToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function generate6DigitCode() {
+  const num = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+  return String(num).padStart(6, '0');
+}
+
+async function sendResetEmail(env, toEmail, code) {
+  const apiKey = typeof env.RESEND_API_KEY === 'string' ? env.RESEND_API_KEY.trim() : '';
+  if (!apiKey) {
+    throw new Error('服务器尚未配置邮件服务密钥（RESEND_API_KEY）');
+  }
+  const mailFrom = typeof env.MAIL_FROM === 'string' && env.MAIL_FROM.trim()
+    ? env.MAIL_FROM.trim()
+    : '软件茶谈 <noreply@rjct.top>';
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      from: mailFrom,
+      to: [toEmail],
+      subject: '【rjct.top】找回密码验证码',
+      html: `<p>您好，您正在重置 <b>rjct.top</b> 账户密码。</p>
+             <p>您的 6 位验证码为：<b style="font-size:20px;color:#2563eb;">${code}</b></p>
+             <p>验证码 15 分钟内有效，如非本人操作请忽略此邮件。</p>`
+    })
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`邮件发送失败：${errText}`);
+  }
+}
+
+async function handleAuthRoutes(request, env, accHeaders) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const method = request.method;
+
+  const jsonRes = (obj, status = 200) => new Response(JSON.stringify(obj), {
+    status,
+    headers: { ...accHeaders, 'Cache-Control': 'no-store' }
+  });
+
+  if (method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: accHeaders });
+  }
+
+  const readJsonBody = async () => {
+    const rawText = await request.text();
+    if (new TextEncoder().encode(rawText).length > MAX_AUTH_BODY_BYTES) {
+      throw new Error('BODY_TOO_LARGE');
+    }
+    return JSON.parse(rawText);
+  };
+
+  // 1. 注册
+  if (path === '/api/auth/register' && method === 'POST') {
+    let body;
+    try { body = await readJsonBody(); } catch (e) { return jsonRes({ error: '请求格式错误' }, 400); }
+    const email = String(body?.email || '').trim().toLowerCase().slice(0, 120);
+    const password = String(body?.password || '');
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonRes({ error: '邮箱格式不正确' }, 400);
+    if (password.length < 6 || password.length > 128) return jsonRes({ error: '密码长度需在 6~128 位之间' }, 400);
+
+    const userKey = `auth:user:${email}`;
+    const existing = await env.ACCOUNT_KV.get(userKey);
+    if (existing) return jsonRes({ error: '该邮箱已注册，请直接登录' }, 409);
+
+    const passwordHash = await hashPassword(password);
+    const userObj = { email, passwordHash, createdAt: new Date().toISOString() };
+    await env.ACCOUNT_KV.put(userKey, JSON.stringify(userObj));
+
+    const token = generateToken();
+    await env.ACCOUNT_KV.put(`auth:session:${token}`, JSON.stringify({ email }), { expirationTtl: 60 * 60 * 24 * 7 });
+    return jsonRes({ token, user: { email } }, 200);
+  }
+
+  // 2. 登录
+  if (path === '/api/auth/login' && method === 'POST') {
+    let body;
+    try { body = await readJsonBody(); } catch (e) { return jsonRes({ error: '请求格式错误' }, 400); }
+    const email = String(body?.email || '').trim().toLowerCase().slice(0, 120);
+    const password = String(body?.password || '');
+
+    const rawUser = await env.ACCOUNT_KV.get(`auth:user:${email}`, { type: 'json' });
+    if (!rawUser || !rawUser.passwordHash) return jsonRes({ error: '邮箱或密码错误' }, 401);
+
+    const ok = await verifyPassword(password, rawUser.passwordHash);
+    if (!ok) return jsonRes({ error: '邮箱或密码错误' }, 401);
+
+    const token = generateToken();
+    await env.ACCOUNT_KV.put(`auth:session:${token}`, JSON.stringify({ email }), { expirationTtl: 60 * 60 * 24 * 7 });
+    return jsonRes({ token, user: { email } }, 200);
+  }
+
+  // 3. 校验当前登录状态
+  if (path === '/api/auth/me' && method === 'GET') {
+    const authHeader = request.headers.get('Authorization') || '';
+    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+    if (!token) return jsonRes({ error: '未登录' }, 401);
+
+    const sess = await env.ACCOUNT_KV.get(`auth:session:${token}`, { type: 'json' });
+    if (!sess || !sess.email) return jsonRes({ error: '登录已过期，请重新登录' }, 401);
+    return jsonRes({ user: { email: sess.email } }, 200);
+  }
+
+  // 4. 注销登录
+  if (path === '/api/auth/logout' && method === 'POST') {
+    const authHeader = request.headers.get('Authorization') || '';
+    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+    if (token) await env.ACCOUNT_KV.delete(`auth:session:${token}`);
+    return jsonRes({ ok: true }, 200);
+  }
+
+  // 5. 发送找回密码验证码
+  if (path === '/api/auth/forgot' && method === 'POST') {
+    let body;
+    try { body = await readJsonBody(); } catch (e) { return jsonRes({ error: '请求格式错误' }, 400); }
+    const email = String(body?.email || '').trim().toLowerCase().slice(0, 120);
+    if (!email) return jsonRes({ error: '请输入注册邮箱' }, 400);
+
+    const rawUser = await env.ACCOUNT_KV.get(`auth:user:${email}`);
+    if (!rawUser) return jsonRes({ error: '该邮箱尚未注册' }, 404);
+
+    const rateKey = `auth:rate:${email}`;
+    if (await env.ACCOUNT_KV.get(rateKey)) {
+      return jsonRes({ error: '发送过于频繁，请 60 秒后再试' }, 429);
+    }
+
+    const code = generate6DigitCode();
+    await env.ACCOUNT_KV.put(`auth:reset:${email}`, code, { expirationTtl: 900 });
+    await env.ACCOUNT_KV.put(rateKey, '1', { expirationTtl: 60 });
+
+    try {
+      await sendResetEmail(env, email, code);
+      return jsonRes({ ok: true, message: '验证码已发送至邮箱，15 分钟内有效' }, 200);
+    } catch (err) {
+      return jsonRes({ error: err.message || '邮件发送失败' }, 500);
+    }
+  }
+
+  // 6. 核对验证码并重置新密码
+  if (path === '/api/auth/reset' && method === 'POST') {
+    let body;
+    try { body = await readJsonBody(); } catch (e) { return jsonRes({ error: '请求格式错误' }, 400); }
+    const email = String(body?.email || '').trim().toLowerCase().slice(0, 120);
+    const code = String(body?.code || '').trim();
+    const newPassword = String(body?.newPassword || '');
+
+    if (!email || !code) return jsonRes({ error: '请填写邮箱和验证码' }, 400);
+    if (newPassword.length < 6 || newPassword.length > 128) return jsonRes({ error: '新密码长度需在 6~128 位之间' }, 400);
+
+    const savedCode = await env.ACCOUNT_KV.get(`auth:reset:${email}`);
+    if (!savedCode || !constantTimeEqual(savedCode, code)) {
+      return jsonRes({ error: '验证码错误或已过期' }, 400);
+    }
+
+    const userKey = `auth:user:${email}`;
+    const rawUser = await env.ACCOUNT_KV.get(userKey, { type: 'json' });
+    if (!rawUser) return jsonRes({ error: '用户不存在' }, 404);
+
+    rawUser.passwordHash = await hashPassword(newPassword);
+    rawUser.updatedAt = new Date().toISOString();
+    await env.ACCOUNT_KV.put(userKey, JSON.stringify(rawUser));
+    await env.ACCOUNT_KV.delete(`auth:reset:${email}`);
+
+    return jsonRes({ ok: true }, 200);
+  }
+
+  return jsonRes({ error: '不支持的请求方法' }, 405);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -194,7 +412,7 @@ export default {
       });
     }
 
-    if (path === '/api' || path === '/api/config' || path === '/api/posts') {
+    if (path === '/api' || path === '/api/config' || path === '/api/posts' || path.startsWith('/api/auth/')) {
       const accHeaders = getAccountCorsHeaders(request);
 
       if (method === 'OPTIONS') {
@@ -206,6 +424,10 @@ export default {
           status: 500,
           headers: accHeaders
         });
+      }
+
+      if (path.startsWith('/api/auth/')) {
+        return handleAuthRoutes(request, env, accHeaders);
       }
 
       if (path === '/api/config') {
