@@ -202,6 +202,23 @@
     .apple-quick-desc { font-size: 11.5px; color: var(--text-sub); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .apple-quick-arrow { font-size: 13px; color: var(--text-sub); font-weight: 700; flex-shrink: 0; }
 
+    .custom-banner-slot {
+      max-width: 1000px;
+      margin: 0 auto 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-btn);
+      background: var(--bg-card);
+      display: none;
+    }
+    .custom-banner-slot img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
     .view-section { display: none; }
     .view-section.active { display: block; animation: fadeIn 0.22s ease; }
     @keyframes fadeIn {
@@ -228,12 +245,13 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 16px; box-shadow: var(--shadow);
     }
+    .wx-info { flex: 1; min-width: 220px; }
     .wx-info h2 { font-size: 16px; margin-bottom: 6px; color: #10b981; }
     .wx-info p { font-size: 13px; color: var(--text-sub); line-height: 1.6; }
     .wx-qr {
       width: 96px; height: 96px; border-radius: 8px;
       background: #fff; padding: 4px; border: 1px solid #e5e7eb;
-      flex-shrink: 0; overflow: hidden;
+      flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
     }
     .wx-qr img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -294,13 +312,29 @@
       display: none; background: var(--bg-card); border: 2px solid #2563eb;
       border-radius: 12px; padding: 18px; margin-bottom: 20px;
     }
+    .config-panel {
+      background: var(--bg-result);
+      border: 1px solid var(--border-btn);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .config-panel h4 { font-size: 14px; margin-bottom: 10px; color: #2563eb; }
+    .config-field { margin-bottom: 10px; }
+    .config-field label { display: block; font-size: 12px; color: var(--text-sub); margin-bottom: 4px; font-weight: 600; }
+    .config-field input, .config-field textarea, .config-field select {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border-btn);
+      background: var(--bg-btn); color: var(--text-main); border-radius: 6px; font-size: 13px;
+    }
+    .config-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    #adminBox input, #adminBox select, #adminBox textarea {
+    #adminBox .row input, #adminBox .row select, #adminBox .row textarea {
       flex: 1; min-width: 120px; padding: 8px 10px;
       border: 1px solid var(--border-btn); background: var(--bg-btn);
       color: var(--text-main); border-radius: 6px; font-size: 14px;
     }
-    .btn-blue { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+    .btn-blue { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .btn-green { background: #10b981; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
     .btn-red { background: #ef4444; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; }
     .btn-ghost { background: var(--bg-btn); color: var(--text-main); border: 1px solid var(--border-btn); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; }
     .btn-ghost.danger { color: #ef4444; border-color: rgba(239,68,68,0.4); }
@@ -394,7 +428,6 @@
     }
     .action-btn.switch-btn { color: #fff; background: linear-gradient(135deg, #007aff, #00c6ff); border: none; }
     .action-btn.copy-btn { background: rgba(150, 150, 150, 0.12); }
-    .view-all { text-align: center; padding: 15px; font-size: 14px; font-weight: 600; color: var(--text-btn); cursor: pointer; border-top: 1px solid var(--border-item); }
     .empty-state { text-align: center; padding: 40px 0; color: var(--text-sub); font-size: 14px; }
 
     .qr-modal, .modal-mask {
@@ -470,6 +503,7 @@
       .apple-quick-bar { grid-template-columns: 1fr; }
       .grid { grid-template-columns: 1fr; }
       .btn-group { grid-template-columns: repeat(2, 1fr); }
+      .config-grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -520,10 +554,13 @@
     </a>
   </div>
 
+  <!-- 位置1：顶部（快捷入口下方） -->
+  <div class="custom-banner-slot" id="bannerSlot-top"></div>
+
   <div class="modal-mask" id="guideModal" onclick="if(event.target===this) closeGuide()">
     <div class="modal-box">
       <button class="modal-close" onclick="closeGuide()" title="关闭">×</button>
-      <img src="https://id-data.pages.dev/1.jpeg" alt="App Store 登录教程" />
+      <img id="guideModalImg" src="/1.jpeg" alt="App Store 登录教程" />
     </div>
   </div>
 
@@ -552,19 +589,25 @@
         </select>
       </div>
 
-      <div class="alert-box" style="margin-top:12px;">
+      <!-- 位置2：红色提醒框上方 -->
+      <div class="custom-banner-slot" id="bannerSlot-above-alert" style="margin-top:12px;"></div>
+
+      <div class="alert-box" id="alertBoxContent" style="margin-top:12px;">
         🔴 <b>重要提醒：</b>使用共享账号必须从 <b>App Store（应用商店）</b> 登录，千万不要在手机【设置 / iCloud】中登录，否则可能导致锁机或隐私泄露！
       </div>
 
       <div class="wx-banner">
         <div class="wx-info">
-          <h2>📱 关注微信公众号：MacOS管家</h2>
-          <p>微信扫一扫或长按识别右侧二维码关注，获取最新可用海外苹果 ID 通知、Mac 精品软件与实用教程，防失联必备！</p>
+          <h2 id="wxTitleContent">📱 关注微信公众号：MacOS管家</h2>
+          <p id="wxDescContent">微信扫一扫或长按识别右侧二维码关注，获取最新可用海外苹果 ID 通知、Mac 精品软件与实用教程，防失联必备！</p>
         </div>
-        <div class="wx-qr">
-          <img src="https://id-data.pages.dev/wx.jpg" alt="微信公众号 MacOS管家" />
+        <div class="wx-qr" id="wxQrBox">
+          <img id="wxQrImg" src="/wx.jpg" alt="二维码" />
         </div>
       </div>
+
+      <!-- 位置3：公众号卡片下方 -->
+      <div class="custom-banner-slot" id="bannerSlot-below-wx"></div>
 
       <div id="adminBox">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -583,6 +626,50 @@
           <div class="row">
             <input type="password" id="pwdInput" placeholder="后台密码（保存并同步云端必填）" />
           </div>
+
+          <div class="config-panel">
+            <h4>📢 页面公告、二维码与自定义图片位置设置（实时生效）</h4>
+            <div class="config-field">
+              <label>红色重要提醒内容（支持基础 HTML 如 &lt;b&gt;加粗&lt;/b&gt;）</label>
+              <textarea id="cfgAlertHtml" rows="2"></textarea>
+            </div>
+            <div class="config-field">
+              <label>公众号宣传标题</label>
+              <input type="text" id="cfgWxTitle" />
+            </div>
+            <div class="config-field">
+              <label>公众号简介文案</label>
+              <textarea id="cfgWxDesc" rows="2"></textarea>
+            </div>
+            <div class="config-grid-2">
+              <div class="config-field">
+                <label>右侧二维码图片链接（填 /wx.jpg，留空则隐藏右侧框）</label>
+                <input type="text" id="cfgWxQrUrl" placeholder="/wx.jpg" />
+              </div>
+              <div class="config-field">
+                <label>复制账号后弹出的教程图片链接（填 /1.jpeg）</label>
+                <input type="text" id="cfgGuideImgUrl" placeholder="/1.jpeg" />
+              </div>
+            </div>
+            <div class="config-grid-2">
+              <div class="config-field">
+                <label>自定义横幅图片链接（填 /wx-banner.jpg）</label>
+                <input type="text" id="cfgBannerImgUrl" placeholder="/wx-banner.jpg" />
+              </div>
+              <div class="config-field">
+                <label>自定义横幅图片显示位置</label>
+                <select id="cfgBannerPos">
+                  <option value="bottom">账号列表下方（页面底部）</option>
+                  <option value="below-wx">公众号卡片下方（账号列表上方）</option>
+                  <option value="above-alert">红色重要提醒框上方</option>
+                  <option value="top">页面顶部（快捷入口卡片下方）</option>
+                  <option value="hide">隐藏不显示</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn-green" onclick="saveSiteConfig()">💾 保存页面文案与图片位置</button>
+          </div>
+
           <div class="row">
             <input type="text" id="newRegion" placeholder="地区/国家（如：日本）" />
             <input type="text" id="newUser" placeholder="账号" />
@@ -616,11 +703,14 @@
           </div>
           <div id="editList"></div>
           <div id="logBox" class="log-box" style="display:none;"></div>
-          <button class="btn-blue" style="width:100%;margin-top:12px;padding:10px;font-size:15px;" onclick="saveCloud()">保存并全网同步</button>
+          <button class="btn-blue" style="width:100%;margin-top:12px;padding:10px;font-size:15px;" onclick="saveCloud()">保存并全网同步账号</button>
         </div>
       </div>
 
       <div class="grid" id="grid"></div>
+
+      <!-- 位置4：账号列表下方（页面底部） -->
+      <div class="custom-banner-slot" id="bannerSlot-bottom" style="margin-top:20px;"></div>
     </div>
   </section>
 
@@ -656,7 +746,7 @@
         <h3>MacOS管家</h3>
         <p>微信扫码或长按识别二维码关注<br>获取更多苹果玩机与实用工具</p>
         <div class="qr-img-box">
-          <img src="https://id-data.pages.dev/wx.jpg" alt="MacOS管家公众号二维码">
+          <img id="qrModalImg" src="/wx.jpg" alt="二维码">
         </div>
         <div class="qr-actions">
           <button class="action-btn copy-btn glass-effect" onclick="copyWechat()">复制公众号名</button>
@@ -757,6 +847,122 @@
       document.body.removeChild(ta);
     }
 
+    let siteConfig = {
+      alertHtml: '🔴 <b>重要提醒：</b>使用共享账号必须从 <b>App Store（应用商店）</b> 登录，千万不要在手机【设置 / iCloud】中登录，否则可能导致锁机或隐私泄露！',
+      wxTitle: '📱 关注微信公众号：MacOS管家',
+      wxDesc: '微信扫一扫或长按识别右侧二维码关注，获取最新可用海外苹果 ID 通知、Mac 精品软件与实用教程，防失联必备！',
+      wxQrUrl: '/wx.jpg',
+      guideImgUrl: '/1.jpeg',
+      bannerImgUrl: '/wx-banner.jpg',
+      bannerPos: 'bottom'
+    };
+
+    function escAttr(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function applySiteConfigToDom(cfg) {
+      siteConfig = { ...siteConfig, ...(cfg || {}) };
+      const alertEl = document.getElementById('alertBoxContent');
+      const titleEl = document.getElementById('wxTitleContent');
+      const descEl = document.getElementById('wxDescContent');
+      const qrBox = document.getElementById('wxQrBox');
+      const qrImg = document.getElementById('wxQrImg');
+      const qrModalImg = document.getElementById('qrModalImg');
+      const guideImg = document.getElementById('guideModalImg');
+
+      if (alertEl) alertEl.innerHTML = siteConfig.alertHtml;
+      if (titleEl) titleEl.textContent = siteConfig.wxTitle;
+      if (descEl) descEl.textContent = siteConfig.wxDesc;
+
+      if (qrBox && qrImg) {
+        if (siteConfig.wxQrUrl && siteConfig.wxQrUrl.trim()) {
+          qrBox.style.display = 'flex';
+          qrImg.src = siteConfig.wxQrUrl.trim();
+        } else {
+          qrBox.style.display = 'none';
+        }
+      }
+      if (qrModalImg && siteConfig.wxQrUrl) qrModalImg.src = siteConfig.wxQrUrl.trim();
+      if (guideImg && siteConfig.guideImgUrl) guideImg.src = siteConfig.guideImgUrl.trim();
+
+      ['top', 'above-alert', 'below-wx', 'bottom'].forEach(pos => {
+        const slot = document.getElementById(`bannerSlot-${pos}`);
+        if (!slot) return;
+        if (siteConfig.bannerPos === pos && siteConfig.bannerImgUrl && siteConfig.bannerImgUrl.trim()) {
+          slot.style.display = 'block';
+          slot.innerHTML = `<img src="${escAttr(siteConfig.bannerImgUrl.trim())}" alt="微信公众号推广" onerror="this.parentElement.style.display='none'" />`;
+        } else {
+          slot.style.display = 'none';
+          slot.innerHTML = '';
+        }
+      });
+
+      const fAlert = document.getElementById('cfgAlertHtml');
+      const fTitle = document.getElementById('cfgWxTitle');
+      const fDesc = document.getElementById('cfgWxDesc');
+      const fQr = document.getElementById('cfgWxQrUrl');
+      const fGuide = document.getElementById('cfgGuideImgUrl');
+      const fBanner = document.getElementById('cfgBannerImgUrl');
+      const fPos = document.getElementById('cfgBannerPos');
+      if (fAlert) fAlert.value = siteConfig.alertHtml;
+      if (fTitle) fTitle.value = siteConfig.wxTitle;
+      if (fDesc) fDesc.value = siteConfig.wxDesc;
+      if (fQr) fQr.value = siteConfig.wxQrUrl;
+      if (fGuide) fGuide.value = siteConfig.guideImgUrl;
+      if (fBanner) fBanner.value = siteConfig.bannerImgUrl;
+      if (fPos) fPos.value = siteConfig.bannerPos;
+    }
+
+    async function initSiteConfig() {
+      try {
+        const res = await fetch('/api/config', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          applySiteConfigToDom(data);
+          return;
+        }
+      } catch (e) {}
+      applySiteConfigToDom(siteConfig);
+    }
+
+    async function saveSiteConfig() {
+      const password = (document.getElementById('pwdInput').value || getSavedAdminPwd() || '').trim();
+      if (!password) return tip('请先输入后台密码');
+      const payloadConfig = {
+        alertHtml: document.getElementById('cfgAlertHtml').value.trim(),
+        wxTitle: document.getElementById('cfgWxTitle').value.trim(),
+        wxDesc: document.getElementById('cfgWxDesc').value.trim(),
+        wxQrUrl: document.getElementById('cfgWxQrUrl').value.trim(),
+        guideImgUrl: document.getElementById('cfgGuideImgUrl').value.trim(),
+        bannerImgUrl: document.getElementById('cfgBannerImgUrl').value.trim(),
+        bannerPos: document.getElementById('cfgBannerPos').value
+      };
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password, config: payloadConfig })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          applySiteConfigToDom(data.config || payloadConfig);
+          try { sessionStorage.setItem('appleToolsAdminPwd', password); } catch (e) {}
+          logAction('修改页面配置', '更新提醒/文案或图片位置');
+          tip('页面文案与图片位置已保存并全网生效！');
+        } else {
+          const err = await res.json().catch(() => ({}));
+          tip(err.error || '保存配置失败');
+        }
+      } catch (e) {
+        tip('无法连接云端，请检查网络');
+      }
+    }
+
     let list = [];
     let searchKeyword = '';
     let filterStatus = '';
@@ -780,6 +986,7 @@
       if (unlocked) {
         const pwdEl = document.getElementById('pwdInput');
         if (pwdEl && !pwdEl.value) pwdEl.value = getSavedAdminPwd();
+        applySiteConfigToDom(siteConfig);
         drawAdmin();
         renderStats();
       }
@@ -820,14 +1027,6 @@
       syncRoleUI();
       draw();
       tip('已退出后台');
-    }
-
-    function escAttr(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
     }
 
     function getLogs() {
@@ -1049,7 +1248,7 @@
       toggleBulkImport();
       logAction('批量导入', `${added} 条`);
       draw(); drawAdmin(); renderStats();
-      tip(`已导入 ${added} 条，请点击“保存并全网同步”`);
+      tip(`已导入 ${added} 条，请点击“保存并全网同步账号”`);
     }
 
     function exportAccounts() {
@@ -1074,7 +1273,7 @@
       document.getElementById('newPass').value = '';
       logAction('新增账号', `${r || ''} ${u || ''}`);
       draw(); drawAdmin(); renderStats();
-      tip('已加入列表，记得点下方“保存并全网同步”');
+      tip('已加入列表，记得点下方“保存并全网同步账号”');
     }
 
     function delItem(i) {
@@ -1151,6 +1350,7 @@
     }
 
     syncRoleUI();
+    initSiteConfig();
     initAccounts();
 
     const csvData = `cc,country
