@@ -215,7 +215,7 @@
       box-shadow: var(--shadow); margin-bottom: 16px;
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .top-bar h1 { font-size: 18px; color: var(--text-main); user-select: none; cursor: pointer; }
+    .top-bar h1 { font-size: 18px; color: var(--text-main); }
     .top-bar-sub { font-size: 12px; color: var(--text-sub); }
     .alert-box {
       background: var(--alert-bg); border: 1px solid var(--alert-border);
@@ -398,10 +398,10 @@
     .empty-state { text-align: center; padding: 40px 0; color: var(--text-sub); font-size: 14px; }
 
     .qr-modal, .modal-mask {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
-      display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68);
+      display: none; align-items: center; justify-content: center; z-index: 1500; padding: 20px;
     }
-    .qr-modal.show { display: flex; }
+    .qr-modal.show, .modal-mask.show { display: flex !important; }
     .qr-card {
       width: 100%; max-width: 300px; border-radius: 24px;
       padding: 24px 20px; text-align: center; background: var(--bg-card);
@@ -410,7 +410,7 @@
     .qr-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .qr-actions { display: flex; gap: 10px; }
     .qr-actions button { flex: 1; padding: 10px 0; border-radius: 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .modal-box { position: relative; max-width: 480px; width: 100%; background: #fff; border-radius: 12px; }
+    .modal-box { position: relative; max-width: 480px; width: 100%; background: #fff; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
     .modal-box img { display: block; width: 100%; height: auto; max-height: 84vh; object-fit: contain; border-radius: 12px; }
     .modal-close {
       position: absolute; top: -12px; right: -12px; width: 32px; height: 32px;
@@ -460,7 +460,7 @@
     .toast {
       position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.9); color: #fff; padding: 10px 20px;
-      border-radius: 24px; font-size: 14px; font-weight: 500; display: none; z-index: 1200;
+      border-radius: 24px; font-size: 14px; font-weight: 500; display: none; z-index: 1600;
     }
 
     @media (max-width: 1024px) {
@@ -520,17 +520,17 @@
     </a>
   </div>
 
-  <section id="view-accounts" class="view-section active">
-    <div class="modal-mask" id="guideModal" onclick="if(event.target===this) closeGuide()">
-      <div class="modal-box">
-        <button class="modal-close" onclick="closeGuide()" title="关闭">×</button>
-        <img src="https://id-data.pages.dev/1.jpeg" alt="App Store 登录教程" />
-      </div>
+  <div class="modal-mask" id="guideModal" onclick="if(event.target===this) closeGuide()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeGuide()" title="关闭">×</button>
+      <img src="https://id-data.pages.dev/1.jpeg" alt="App Store 登录教程" />
     </div>
+  </div>
 
+  <section id="view-accounts" class="view-section active">
     <div class="accounts-container">
       <div class="top-bar">
-        <h1 id="pageTitle" title="点击输入密码进入后台">共享账号实时状态</h1>
+        <h1 id="pageTitle">共享账号实时状态</h1>
         <span class="top-bar-sub admin-only" style="color:#2563eb;font-weight:700;">管理员编辑模式已开启</span>
       </div>
 
@@ -822,10 +822,6 @@
       tip('已退出后台');
     }
 
-    document.getElementById('pageTitle').addEventListener('click', () => {
-      openAdminBox(false);
-    });
-
     function escAttr(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -866,15 +862,29 @@
       try { localStorage.setItem('fb_copy_counts', JSON.stringify(c)); } catch (e) {}
     }
 
-    function closeGuide() { document.getElementById('guideModal').style.display = 'none'; }
-    function openGuide() { document.getElementById('guideModal').style.display = 'flex'; }
+    function closeGuide() {
+      const modal = document.getElementById('guideModal');
+      if (modal) {
+        modal.classList.remove('show');
+        modal.style.display = 'none';
+      }
+    }
+    function openGuide() {
+      const modal = document.getElementById('guideModal');
+      if (modal) {
+        modal.classList.add('show');
+        modal.style.display = 'flex';
+      }
+    }
 
     function copyAccountField(txt, name) {
       const val = String(txt ?? '').trim();
       if (!val) return tip('该条目暂无' + name);
       if (name === '账号') bumpCopyCount(val);
       copyText(val, name + '复制成功');
-      if (name === '账号' && !isAdminUnlocked()) setTimeout(() => openGuide(), 250);
+      if (name === '账号' && !isAdminUnlocked()) {
+        setTimeout(() => openGuide(), 200);
+      }
     }
 
     function formatAccountEmail(str) {
@@ -1389,13 +1399,17 @@ us,United States`;
       copyText(successTextList.join('\n'), '成功账号已复制');
     }
 
-    const h = window.location.hash;
-    if (h === '#admin') {
-      switchPage('accounts', false);
-      openAdminBox(true);
-    } else if (h === '#region' || h === '#check') {
-      switchPage(h.slice(1), false);
+    function checkHashRoute() {
+      const h = window.location.hash;
+      if (h === '#admin') {
+        switchPage('accounts', false);
+        openAdminBox(true);
+      } else if (h === '#region' || h === '#check') {
+        switchPage(h.slice(1), false);
+      }
     }
+    window.addEventListener('hashchange', checkHashRoute);
+    checkHashRoute();
   </script>
 </body>
 </html>
