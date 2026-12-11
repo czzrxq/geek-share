@@ -873,7 +873,14 @@
       <div id="form-register" style="display:none;">
         <div class="auth-field">
           <label>邮箱</label>
-          <input type="email" id="regEmail" placeholder="name@example.com" />
+          <div class="auth-code-row">
+            <input type="email" id="regEmail" placeholder="name@example.com" />
+            <button type="button" class="btn-ghost" id="sendRegCodeBtn" onclick="sendRegCode()">发验证码</button>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label>邮箱验证码</label>
+          <input type="text" id="regCode" placeholder="输入收到的 6 位验证码" maxlength="6" />
         </div>
         <div class="auth-field">
           <label>设置密码（至少 6 位）</label>
@@ -1313,6 +1320,7 @@
     /* ================= 👤 用户注册 / 登录 / 注销 / 找回密码 ================= */
     const AUTH_TOKEN_KEY = 'rjct_auth_token';
     const AUTH_USER_KEY = 'rjct_auth_user';
+    let regCodeCountdownTimer = null;
     let codeCountdownTimer = null;
 
     function getAuthToken() {
@@ -1386,11 +1394,49 @@
       } catch (e) {}
     }
 
+    async function sendRegCode() {
+      const email = document.getElementById('regEmail').value.trim();
+      if (!email || !email.includes('@')) return tip('请先填写有效的邮箱地址');
+      const btn = document.getElementById('sendRegCodeBtn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/send-reg-code', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          btn.disabled = false;
+          return tip(data.error || '发送失败');
+        }
+        tip(data.message || '注册验证码已发送，请查收邮箱');
+        let sec = 60;
+        clearInterval(regCodeCountdownTimer);
+        btn.textContent = `${sec}s`;
+        regCodeCountdownTimer = setInterval(() => {
+          sec--;
+          if (sec <= 0) {
+            clearInterval(regCodeCountdownTimer);
+            btn.disabled = false;
+            btn.textContent = '发验证码';
+          } else {
+            btn.textContent = `${sec}s`;
+          }
+        }, 1000);
+      } catch (e) {
+        btn.disabled = false;
+        tip('网络异常，发送失败');
+      }
+    }
+
     async function submitRegister() {
       const email = document.getElementById('regEmail').value.trim();
+      const code = document.getElementById('regCode').value.trim();
       const password = document.getElementById('regPwd').value;
       const password2 = document.getElementById('regPwd2').value;
       if (!email || !email.includes('@')) return tip('请输入正确的邮箱地址');
+      if (!code) return tip('请输入邮箱验证码');
       if (password.length < 6) return tip('密码长度至少需要 6 位');
       if (password !== password2) return tip('两次输入的密码不一致');
       const btn = document.getElementById('btnSubmitReg');
@@ -1399,7 +1445,7 @@
         const res = await fetch('/api/auth/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
+          body: JSON.stringify({ email, code, password })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) return tip(data.error || '注册失败');
