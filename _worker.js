@@ -67,6 +67,10 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
+    if (path === '/admin' || path === '/admin/') {
+      return Response.redirect(`${url.origin}/apple-tools#admin`, 302);
+    }
+
     if (path === '/apple-tools' && env.ASSETS) {
       const pageUrl = new URL('/apple-tools.html', request.url);
       const assetRes = await env.ASSETS.fetch(new Request(pageUrl.toString(), request));
