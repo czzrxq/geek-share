@@ -11,6 +11,10 @@ const MAX_SINGLE_IMAGE_CHARS = 14 * 1024 * 1024;
 const MAX_POSTS_BODY_BYTES = 20 * 1024 * 1024;
 const MAX_AUTH_BODY_BYTES = 32 * 1024;
 
+// 子域名强制登录开关（true = 除 PUBLIC_SUBDOMAINS 外所有 *.rjct.top 子域名必须先在 rjct.top 登录）
+const SUBDOMAIN_REQUIRE_AUTH = true;
+const PUBLIC_SUBDOMAINS = new Set(['www.rjct.top']);
+
 const DEFAULT_SITE_CONFIG = {
   alertHtml: '🔴 <b>重要提醒：</b>使用共享账号必须从 <b>App Store（应用商店）</b> 登录，千万不要在手机【设置 / iCloud】中登录，否则可能导致锁机或隐私泄露！',
   wxTitle: '📱 关注微信公众号：MacOS管家',
@@ -60,10 +64,13 @@ const DEFAULT_POSTS = [
 
 function getAccountCorsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
-  const allowOrigin = ALLOWED_ACCOUNT_ORIGINS.has(origin) ? origin : 'https://rjct.top';
+  const allowOrigin = ALLOWED_ACCOUNT_ORIGINS.has(origin) || origin.endsWith('.rjct.top')
+    ? origin
+    : 'https://rjct.top';
   return {
     'Content-Type': 'application/json;charset=utf-8',
     'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Vary': 'Origin'
@@ -176,6 +183,34 @@ function sanitizePosts(rawList) {
   }).filter(p => p.title);
 }
 
+/* ================= 🔐 跨子域 Cookie 与登录态校验 ================= */
+function getCookieValue(request, name) {
+  const cookieHeader = request.headers.get('Cookie') || '';
+  const parts = cookieHeader.split(';');
+  for (const part of parts) {
+    const [k, ...v] = part.trim().split('=');
+    if (k === name) return decodeURIComponent(v.join('='));
+  }
+  return '';
+}
+
+function buildSessionCookie(token, maxAgeSeconds = 60 * 60 * 24 * 7) {
+  return `rjct_session=${encodeURIComponent(token)}; Domain=.rjct.top; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeSeconds}`;
+}
+
+async function getAuthenticatedUser(request, env) {
+  if (!env.ACCOUNT_KV) return null;
+  const authHeader = request.headers.get('Authorization') || '';
+  const bearerToken = authHeader.replace(/^Bearer\s+/i, '').trim();
+  const cookieToken = getCookieValue(request, 'rjct_session');
+  const token = bearerToken || cookieToken;
+  if (!token) return null;
+
+  const sess = await env.ACCOUNT_KV.get(`auth:session:${token}`, { type: 'json' });
+  if (!sess || !sess.email) return null;
+  return { email: sess.email, token };
+}
+
 /* ================= 👤 用户注册 / 登录 / 注销 / 找回密码 ================= */
 async function hashPassword(password, saltHex) {
   const enc = new TextEncoder();
@@ -245,9 +280,9 @@ async function handleAuthRoutes(request, env, accHeaders) {
   const path = url.pathname;
   const method = request.method;
 
-  const jsonRes = (obj, status = 200) => new Response(JSON.stringify(obj), {
+  const jsonRes = (obj, status = 200, extraHeaders = {}) => new Response(JSON.stringify(obj), {
     status,
-    headers: { ...accHeaders, 'Cache-Control': 'no-store' }
+    headers: { ...accHeaders, 'Cache-Control': 'no-store', ...extraHeaders }
   });
 
   if (method === 'OPTIONS') {
@@ -289,7 +324,7 @@ async function handleAuthRoutes(request, env, accHeaders) {
     }
   }
 
-  // 1B. 校验验证码并完成注册
+  // 1B. 校验验证码并完成注册（写入 .rjct.top 根域 Cookie）
   if (path === '/api/auth/register' && method === 'POST') {
     let body;
     try { body = await readJsonBody(); } catch (e) { return jsonRes({ error: '请求格式错误' }, 400); }
@@ -317,10 +352,10 @@ async function handleAuthRoutes(request, env, accHeaders) {
 
     const token = generateToken();
     await env.ACCOUNT_KV.put(`auth:session:${token}`, JSON.stringify({ email }), { expirationTtl: 60 * 60 * 24 * 7 });
-    return jsonRes({ token, user: { email } }, 200);
+    return jsonRes({ token, user: { email } }, 200, { 'Set-Cookie': buildSessionCookie(token) });
   }
 
-  // 2. 登录
+  // 2. 登录（写入 .rjct.top 根域 Cookie）
   if (path === '/api/auth/login' && method === 'POST') {
     let body;
     try { body = await readJsonBody(); } catch (e) { return jsonRes({ error: '请求格式错误' }, 400); }
@@ -335,26 +370,21 @@ async function handleAuthRoutes(request, env, accHeaders) {
 
     const token = generateToken();
     await env.ACCOUNT_KV.put(`auth:session:${token}`, JSON.stringify({ email }), { expirationTtl: 60 * 60 * 24 * 7 });
-    return jsonRes({ token, user: { email } }, 200);
+    return jsonRes({ token, user: { email } }, 200, { 'Set-Cookie': buildSessionCookie(token) });
   }
 
-  // 3. 校验当前登录状态
+  // 3. 校验当前登录状态（兼容 Cookie 与 Bearer Token）
   if (path === '/api/auth/me' && method === 'GET') {
-    const authHeader = request.headers.get('Authorization') || '';
-    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-    if (!token) return jsonRes({ error: '未登录' }, 401);
-
-    const sess = await env.ACCOUNT_KV.get(`auth:session:${token}`, { type: 'json' });
-    if (!sess || !sess.email) return jsonRes({ error: '登录已过期，请重新登录' }, 401);
-    return jsonRes({ user: { email: sess.email } }, 200);
+    const authUser = await getAuthenticatedUser(request, env);
+    if (!authUser) return jsonRes({ error: '未登录或登录已过期' }, 401);
+    return jsonRes({ user: { email: authUser.email } }, 200);
   }
 
-  // 4. 注销登录
+  // 4. 注销登录（清理会话并清除 .rjct.top Cookie）
   if (path === '/api/auth/logout' && method === 'POST') {
-    const authHeader = request.headers.get('Authorization') || '';
-    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-    if (token) await env.ACCOUNT_KV.delete(`auth:session:${token}`);
-    return jsonRes({ ok: true }, 200);
+    const authUser = await getAuthenticatedUser(request, env);
+    if (authUser?.token) await env.ACCOUNT_KV.delete(`auth:session:${authUser.token}`);
+    return jsonRes({ ok: true }, 200, { 'Set-Cookie': buildSessionCookie('', 0) });
   }
 
   // 5. 发送找回密码验证码
@@ -418,6 +448,7 @@ async function handleAuthRoutes(request, env, accHeaders) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const hostname = url.hostname.toLowerCase();
     const path = url.pathname;
     const method = request.method;
 
@@ -429,6 +460,18 @@ export default {
 
     if (method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders });
+    }
+
+    // 未登录访问 *.rjct.top 子域名时，拦截并跳转到 rjct.top 注册/登录
+    const isSubdomain = hostname.endsWith('.rjct.top') && !PUBLIC_SUBDOMAINS.has(hostname);
+    if (SUBDOMAIN_REQUIRE_AUTH && isSubdomain && !path.startsWith('/api/auth/')) {
+      const authUser = await getAuthenticatedUser(request, env);
+      if (!authUser) {
+        const loginUrl = new URL('https://rjct.top/apple-tools');
+        loginUrl.searchParams.set('login', '1');
+        loginUrl.searchParams.set('redirect', url.toString());
+        return Response.redirect(loginUrl.toString(), 302);
+      }
     }
 
     if (path === '/admin' || path === '/admin/') {
