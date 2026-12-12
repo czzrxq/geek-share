@@ -23,6 +23,7 @@
       --accent-soft: rgba(14, 165, 233, 0.12);
       --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
       --shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-dropdown: 0 12px 28px rgba(15, 23, 42, 0.14);
       --custom-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       --custom-bg-image: none;
     }
@@ -42,6 +43,7 @@
       --accent-soft: rgba(56, 189, 248, 0.16);
       --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.28);
       --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.42);
+      --shadow-dropdown: 0 14px 32px rgba(0, 0, 0, 0.5);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -63,7 +65,7 @@
     .site-header {
       position: sticky;
       top: 0;
-      z-index: 120;
+      z-index: 200;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-color);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
@@ -126,7 +128,7 @@
       flex-shrink: 0;
       display: inline-flex;
       flex-direction: column;
-      align-items: center;
+      align-items: flex-start;
     }
 
     .nav-link {
@@ -148,10 +150,11 @@
       font-size: 12px;
       line-height: 1;
       color: var(--text-muted);
-      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), color 0.18s ease;
+      transition: transform 0.2s ease, color 0.18s ease;
     }
 
     .nav-item.open .nav-link,
+    .nav-item:hover .nav-link,
     .nav-link:hover {
       color: #1d9bf0;
       background: transparent;
@@ -171,22 +174,31 @@
       color: #1d9bf0;
     }
 
-    .nav-accordion-drawer {
+    /* 悬浮下拉白色卡片菜单 */
+    .nav-dropdown-card {
       display: none;
-      width: 100%;
-      background: var(--bg-subtle);
-      border-top: 1px solid var(--border-color);
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 158px;
+      padding: 10px 0;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-dropdown);
+      z-index: 350;
+      flex-direction: column;
     }
 
-    .nav-accordion-drawer.show {
-      display: block;
-      animation: drawerSlideDown 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    .nav-item.open .nav-dropdown-card {
+      display: flex;
+      animation: cardFadeIn 0.16s ease-out;
     }
 
-    @keyframes drawerSlideDown {
+    @keyframes cardFadeIn {
       from {
         opacity: 0;
-        transform: translateY(-6px);
+        transform: translateY(-4px);
       }
       to {
         opacity: 1;
@@ -194,48 +206,40 @@
       }
     }
 
-    .nav-accordion-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 10px 16px 12px 164px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .nav-accordion-label {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-right: 4px;
-    }
-
-    .nav-accordion-inner a,
-    .nav-accordion-inner button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 7px 14px;
+    .nav-dropdown-item {
+      width: 100%;
+      padding: 9px 18px;
       font-size: 13.5px;
       font-weight: 500;
-      color: var(--text-primary);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: 999px;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      text-align: left;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       white-space: nowrap;
-      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      transition: background 0.15s ease, color 0.15s ease, padding-left 0.15s ease;
     }
 
-    .nav-accordion-inner a:hover,
-    .nav-accordion-inner button:hover,
-    .nav-accordion-inner a.active-sub,
-    .nav-accordion-inner button.active-sub {
-      background: var(--accent-soft);
-      border-color: #1d9bf0;
+    .nav-dropdown-item:hover,
+    .nav-dropdown-item.active-sub {
+      background: var(--bg-subtle);
       color: #1d9bf0;
+      padding-left: 22px;
       font-weight: 600;
+    }
+
+    .nav-dropdown-arrow {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-dropdown-item:hover .nav-dropdown-arrow,
+    .nav-dropdown-item.active-sub .nav-dropdown-arrow {
+      color: #1d9bf0;
     }
 
     .header-right {
@@ -975,7 +979,6 @@
       .main-container { grid-template-columns: 1fr; }
       .right-sidebar { position: static; }
       .admin-grid { grid-template-columns: 1fr; }
-      .nav-accordion-inner { padding-left: 16px; }
     }
 
     @media (max-width: 680px) {
@@ -1009,14 +1012,13 @@
         <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="切换深色/浅色">🌙</button>
       </div>
     </div>
-    <div class="nav-accordion-drawer" id="navAccordionDrawer"></div>
   </header>
 
   <section class="admin-panel" id="adminPanel">
     <div class="admin-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <h2 style="font-size:18px;font-weight:800;">⚙️ 管理员外观、导航菜单与文章管理（#admin）</h2>
-        <span style="font-size:12.5px;color:var(--text-muted);">支持自定义手风琴菜单、文章新增/编辑/删除、字体颜色、背景图与 Logo</span>
+        <span style="font-size:12.5px;color:var(--text-muted);">支持白色悬浮下拉子菜单、文章新增/编辑/删除、字体颜色、背景图与 Logo</span>
       </div>
 
       <div id="adminUnlockBox" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
@@ -1077,7 +1079,7 @@
         <div class="nav-editor-section">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
             <div>
-              <strong style="font-size:14.5px;">🧭 顶部导航栏与手风琴子菜单（可改名、可无限新增/删除）</strong>
+              <strong style="font-size:14.5px;">🧭 顶部导航栏与白色悬浮下拉子菜单（可改名、可无限新增/删除）</strong>
               <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">提示：主菜单可按“分类名”筛选文章或填“跳转链接”；子菜单可按“关键词”过滤文章或填“跳转链接”（两者留空则自动按子菜单名字搜索）。</div>
             </div>
             <button type="button" class="btn-secondary" onclick="addAdminNavMenu()">+ 新增主菜单</button>
@@ -1367,7 +1369,11 @@
         cat: 'PC软件',
         url: '',
         children: [
+          { label: '图像设计', keyword: '设计', url: '' },
+          { label: '媒体工具', keyword: '媒体', url: '' },
+          { label: '应用软件', keyword: '软件', url: '' },
           { label: '系统工具', keyword: '系统', url: '' },
+          { label: '编程开发', keyword: '开发', url: '' },
           { label: '办公效率', keyword: '办公', url: '' }
         ]
       },
@@ -1377,8 +1383,11 @@
         cat: 'Mac精选',
         url: '',
         children: [
-          { label: '效率神器', keyword: '效率', url: '' },
-          { label: '影音截图', keyword: '截图', url: '' }
+          { label: '图像设计', keyword: '设计', url: '' },
+          { label: '媒体工具', keyword: '媒体', url: '' },
+          { label: '应用软件', keyword: '软件', url: '' },
+          { label: '系统工具', keyword: '系统', url: '' },
+          { label: '效率神器', keyword: '效率', url: '' }
         ]
       },
       {
@@ -1548,16 +1557,14 @@
       renderPosts();
     }
 
+    /* ================= 🧭 白色悬浮下拉卡片导航 ================= */
     async function renderTopNavMenus() {
       const navEl = document.getElementById('topNavMenu');
-      const drawerEl = document.getElementById('navAccordionDrawer');
-      if (!navEl || !drawerEl) return;
+      if (!navEl) return;
 
       const homeLabel = currentLang === 'en' ? 'Home' : '首页';
       const homeActive = currentCat === '全部推荐' && !openMenuId ? 'active' : '';
       const activeKw = (document.getElementById('postSearchInput')?.value || '').trim();
-
-      let activeDrawerMenu = null;
 
       const renderedItems = await Promise.all((navMenusState || []).map(async (menu, idx) => {
         const menuKey = String(menu.id || `menu-${idx}`);
@@ -1565,18 +1572,31 @@
         const children = Array.isArray(menu.children) ? menu.children : [];
         const hasChildren = children.length > 0;
         const isOpen = hasChildren && openMenuId === menuKey;
-        if (isOpen) activeDrawerMenu = { menu, mainLabel, children };
-
         const isActive = (menu.cat && currentCat === menu.cat) || isOpen ? 'active' : '';
         const caretHtml = hasChildren ? `<span class="nav-caret">⌄</span>` : '';
 
         const mainTrigger = hasChildren
-          ? `<button type="button" class="nav-link ${isActive}" aria-expanded="${isOpen}" onclick="toggleAccordionMenu(event, '${escHtml(menuKey)}', '${escHtml(menu.cat || '')}')">${escHtml(mainLabel)}${caretHtml}</button>`
+          ? `<button type="button" class="nav-link ${isActive}" aria-expanded="${isOpen}" onclick="toggleDropdownMenu(event, '${escHtml(menuKey)}', '${escHtml(menu.cat || '')}')">${escHtml(mainLabel)}${caretHtml}</button>`
           : (menu.url
               ? `<a class="nav-link ${isActive}" href="${escHtml(menu.url)}">${escHtml(mainLabel)}</a>`
               : `<button type="button" class="nav-link ${isActive}" onclick="handleTopMenuClick('${escHtml(menu.cat || menu.label)}', '${escHtml(menu.url || '')}')">${escHtml(mainLabel)}</button>`);
 
-        return `<div class="nav-item ${isOpen ? 'open' : ''}">${mainTrigger}</div>`;
+        let dropdownHtml = '';
+        if (hasChildren) {
+          const cat = menu.cat || '全部推荐';
+          const subRows = await Promise.all(children.map(async (sub) => {
+            const subLabel = currentLang === 'en' ? await translateDynamicText(sub.label, 'en') : sub.label;
+            const kw = sub.keyword || sub.label;
+            const isSubActive = !sub.url && activeKw && activeKw === kw ? 'active-sub' : '';
+            if (sub.url) {
+              return `<a class="nav-dropdown-item ${isSubActive}" href="${escHtml(sub.url)}" onclick="openMenuId = '';"><span>${escHtml(subLabel)}</span><span class="nav-dropdown-arrow">&gt;</span></a>`;
+            }
+            return `<button type="button" class="nav-dropdown-item ${isSubActive}" onclick="selectCategoryAndKeyword('${escHtml(cat)}', '${escHtml(kw)}')"><span>${escHtml(subLabel)}</span><span class="nav-dropdown-arrow">&gt;</span></button>`;
+          }));
+          dropdownHtml = `<div class="nav-dropdown-card">${subRows.join('')}</div>`;
+        }
+
+        return `<div class="nav-item ${isOpen ? 'open' : ''}">${mainTrigger}${dropdownHtml}</div>`;
       }));
 
       navEl.innerHTML = `
@@ -1585,34 +1605,9 @@
         </div>
         ${renderedItems.join('')}
       `;
-
-      if (activeDrawerMenu) {
-        const prefixText = currentLang === 'en' ? `${activeDrawerMenu.mainLabel}:` : `${activeDrawerMenu.mainLabel}：`;
-        const cat = activeDrawerMenu.menu.cat || '全部推荐';
-        const subButtons = await Promise.all(activeDrawerMenu.children.map(async (sub) => {
-          const subLabel = currentLang === 'en' ? await translateDynamicText(sub.label, 'en') : sub.label;
-          const kw = sub.keyword || sub.label;
-          const isSubActive = !sub.url && activeKw && activeKw === kw ? 'active-sub' : '';
-          if (sub.url) {
-            return `<a class="${isSubActive}" href="${escHtml(sub.url)}" onclick="openMenuId = '';">${escHtml(subLabel)}</a>`;
-          }
-          return `<button type="button" class="${isSubActive}" onclick="selectCategoryAndKeyword('${escHtml(cat)}', '${escHtml(kw)}')">${escHtml(subLabel)}</button>`;
-        }));
-
-        drawerEl.innerHTML = `
-          <div class="nav-accordion-inner">
-            <span class="nav-accordion-label">${escHtml(prefixText)}</span>
-            ${subButtons.join('')}
-          </div>
-        `;
-        drawerEl.classList.add('show');
-      } else {
-        drawerEl.innerHTML = '';
-        drawerEl.classList.remove('show');
-      }
     }
 
-    function toggleAccordionMenu(event, menuKey, cat) {
+    function toggleDropdownMenu(event, menuKey, cat) {
       if (event) event.stopPropagation();
       openMenuId = openMenuId === menuKey ? '' : menuKey;
       if (cat && openMenuId) {
@@ -1625,7 +1620,7 @@
 
     document.addEventListener('click', (e) => {
       if (!openMenuId) return;
-      if (!e.target.closest('.site-header')) {
+      if (!e.target.closest('.nav-item')) {
         openMenuId = '';
         renderTopNavMenus();
       }
