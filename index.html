@@ -661,11 +661,40 @@
 
     .feed-meta-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 
+    .feed-meta-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .read-link-btn {
       background: transparent;
       border: none;
       color: var(--accent);
       font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .post-edit-btn {
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--accent-primary);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .post-del-btn {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -984,8 +1013,8 @@
   <section class="admin-panel" id="adminPanel">
     <div class="admin-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-        <h2 style="font-size:18px;font-weight:800;">⚙️ 管理员外观、导航菜单与站点配置（#admin）</h2>
-        <span style="font-size:12.5px;color:var(--text-muted);">支持自定义下拉菜单名称/增删、字体颜色、背景图、Logo 本地图片/视频</span>
+        <h2 style="font-size:18px;font-weight:800;">⚙️ 管理员外观、导航菜单与文章管理（#admin）</h2>
+        <span style="font-size:12.5px;color:var(--text-muted);">支持自定义手风琴菜单、文章新增/编辑/删除、字体颜色、背景图与 Logo</span>
       </div>
 
       <div id="adminUnlockBox" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
@@ -1043,7 +1072,7 @@
           </div>
         </div>
 
-        <!-- 顶部导航栏与下拉菜单自定义编辑器 -->
+        <!-- 顶部导航栏与手风琴子菜单自定义编辑器 -->
         <div class="nav-editor-section">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
             <div>
@@ -1057,6 +1086,7 @@
 
         <div class="admin-actions">
           <button type="button" class="btn-primary" onclick="saveAdminAppearance()">💾 保存并应用到全站</button>
+          <button type="button" class="btn-secondary" onclick="openPostEditorModal()">✍️ 发布新文章</button>
           <button type="button" class="btn-secondary" onclick="resetAdminAppearance()">↺ 恢复默认外观与菜单</button>
           <a class="btn-secondary" href="/apple-tools">🛠 打开工具页</a>
         </div>
@@ -1146,6 +1176,53 @@
         <button type="button" class="modal-close" onclick="closeArticleModal()" title="关闭">✕</button>
       </div>
       <div class="modal-body" id="modalPostBody"></div>
+    </div>
+  </div>
+
+  <!-- 文章新增 / 编辑弹窗（#admin 解锁后使用） -->
+  <div class="modal-mask" id="postEditorModal" onclick="if(event.target===this) closePostEditorModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="postEditorTitle">✍️ 编辑文章</h2>
+        <button type="button" class="modal-close" onclick="closePostEditorModal()" title="关闭">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <input type="hidden" id="editPostId" />
+        <div class="admin-grid" style="margin-top:0;">
+          <div class="field-group">
+            <label>文章标题</label>
+            <input type="text" id="editPostTitle" placeholder="输入文章标题" />
+          </div>
+          <div class="field-group">
+            <label>文章分类</label>
+            <input type="text" id="editPostCat" placeholder="例如：Mac精选 / PC软件 / 玩机教程" />
+          </div>
+          <div class="field-group">
+            <label>发布日期</label>
+            <input type="text" id="editPostDate" placeholder="2026-12-12" />
+          </div>
+          <div class="field-group">
+            <label>封面图或视频链接</label>
+            <input type="text" id="editPostImg" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="field-group">
+          <label>摘要简介</label>
+          <input type="text" id="editPostDesc" placeholder="列表卡片显示的简短介绍" />
+        </div>
+        <div class="field-group">
+          <label>文章正文（支持 HTML 或纯文本）</label>
+          <textarea id="editPostContent" rows="6" placeholder="输入详细内容..."></textarea>
+        </div>
+        <div class="field-group">
+          <label>下载/跳转链接（每行一条，格式：名称|链接|提取码，提取码可省略）</label>
+          <textarea id="editPostLinks" rows="3" placeholder="网盘下载|https://example.com|abcd"></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
+          <button type="button" class="btn-secondary" onclick="closePostEditorModal()">取消</button>
+          <button type="button" class="btn-primary" onclick="savePostEdit()">保存文章</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1340,6 +1417,10 @@
     let adminPasswordCache = sessionStorage.getItem('rjct_admin_pwd') || '';
     let toastTimer = null;
     const translationCache = new Map();
+
+    function isAdminUnlocked() {
+      return window.location.hash === '#admin' && Boolean(adminPasswordCache);
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1572,14 +1653,14 @@
               <input type="text" value="${escHtml(menu.label)}" placeholder="显示名称（如 PC软件）" style="width:140px;" oninput="updateAdminMenuField(${mIdx}, 'label', this.value)" />
               <input type="text" value="${escHtml(menu.cat || '')}" placeholder="筛选分类（可选）" style="width:140px;" oninput="updateAdminMenuField(${mIdx}, 'cat', this.value)" />
               <input type="text" value="${escHtml(menu.url || '')}" placeholder="跳转链接（如 /apple-tools，可选）" style="flex:1;min-width:170px;" oninput="updateAdminMenuField(${mIdx}, 'url', this.value)" />
-              <button type="button" class="btn-secondary" onclick="addAdminSubMenu(${mIdx})">+ 新增下拉子菜单</button>
+              <button type="button" class="btn-secondary" onclick="addAdminSubMenu(${mIdx})">+ 新增子菜单</button>
               <button type="button" class="btn-danger-sm" onclick="removeAdminNavMenu(${mIdx})">删除</button>
             </div>
             <div class="nav-sub-list">
               ${subs.map((sub, sIdx) => `
                 <div class="field-row-inline">
                   <span style="font-size:12px;color:var(--text-muted);">↳ 子项 ${sIdx + 1}</span>
-                  <input type="text" value="${escHtml(sub.label)}" placeholder="下拉项名称（可自定义）" style="width:150px;" oninput="updateAdminSubField(${mIdx}, ${sIdx}, 'label', this.value)" />
+                  <input type="text" value="${escHtml(sub.label)}" placeholder="子项名称（可自定义）" style="width:150px;" oninput="updateAdminSubField(${mIdx}, ${sIdx}, 'label', this.value)" />
                   <input type="text" value="${escHtml(sub.keyword || '')}" placeholder="筛选关键词（可选）" style="width:140px;" oninput="updateAdminSubField(${mIdx}, ${sIdx}, 'keyword', this.value)" />
                   <input type="text" value="${escHtml(sub.url || '')}" placeholder="跳转链接（可选）" style="flex:1;min-width:160px;" oninput="updateAdminSubField(${mIdx}, ${sIdx}, 'url', this.value)" />
                   <button type="button" class="btn-danger-sm" onclick="removeAdminSubMenu(${mIdx}, ${sIdx})">删除</button>
@@ -1624,7 +1705,7 @@
     function addAdminSubMenu(mIdx) {
       if (!navMenusState[mIdx]) return;
       if (!Array.isArray(navMenusState[mIdx].children)) navMenusState[mIdx].children = [];
-      navMenusState[mIdx].children.push({ label: '新下拉项', keyword: '', url: '' });
+      navMenusState[mIdx].children.push({ label: '新子项', keyword: '', url: '' });
       renderAdminNavMenusEditor();
       renderTopNavMenus();
     }
@@ -1757,6 +1838,7 @@
         document.getElementById('adminEditorBody').style.display = 'block';
         renderAdminNavMenusEditor();
       }
+      renderPosts();
     }
 
     async function unlockAdminPanel() {
@@ -1781,7 +1863,8 @@
         document.getElementById('adminUnlockBox').style.display = 'none';
         document.getElementById('adminEditorBody').style.display = 'block';
         renderAdminNavMenusEditor();
-        showToast('已解锁 #admin 后台');
+        renderPosts();
+        showToast('已解锁 #admin 后台，文章编辑按钮已显示');
       } catch (e) {
         showToast('验证请求失败');
       }
@@ -1842,6 +1925,128 @@
     }
 
     window.addEventListener('hashchange', syncAdminHashVisibility);
+
+    /* ================= ✍️ 文章新增 / 编辑 / 删除 ================= */
+    function openPostEditorModal(postId = null) {
+      if (!isAdminUnlocked()) {
+        showToast('请先在 #admin 面板解锁管理员密码');
+        return;
+      }
+      const target = postId != null ? allPosts.find(p => Number(p.id) === Number(postId)) : null;
+      document.getElementById('postEditorTitle').textContent = target ? `✍️ 编辑文章 #${target.id}` : '✍️ 发布新文章';
+      document.getElementById('editPostId').value = target ? String(target.id) : '';
+      document.getElementById('editPostTitle').value = target?.title || '';
+      document.getElementById('editPostCat').value = target?.cat || '玩机教程';
+      document.getElementById('editPostDate').value = target?.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('editPostImg').value = target?.imgUrl || '';
+      document.getElementById('editPostDesc').value = target?.desc || '';
+      document.getElementById('editPostContent').value = target?.content || '';
+
+      const links = Array.isArray(target?.panLinks) ? target.panLinks : [];
+      document.getElementById('editPostLinks').value = links
+        .map(lk => [lk.name || '资源下载', lk.url || '', lk.code || ''].filter(Boolean).join('|'))
+        .join('\n');
+
+      document.getElementById('postEditorModal').classList.add('show');
+    }
+
+    function closePostEditorModal() {
+      document.getElementById('postEditorModal').classList.remove('show');
+    }
+
+    function parseLinksTextarea(rawText) {
+      return String(rawText || '')
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => {
+          const parts = line.split('|').map(s => s.trim());
+          return {
+            name: parts[0] || '资源下载',
+            url: parts[1] || '',
+            code: parts[2] || ''
+          };
+        })
+        .filter(item => item.url);
+    }
+
+    async function savePostEdit() {
+      if (!isAdminUnlocked()) {
+        showToast('请先解锁管理员后台');
+        return;
+      }
+      const rawId = (document.getElementById('editPostId')?.value || '').trim();
+      const title = (document.getElementById('editPostTitle')?.value || '').trim();
+      if (!title) {
+        showToast('请填写文章标题');
+        return;
+      }
+
+      const payload = {
+        id: rawId ? Number(rawId) : Date.now(),
+        title,
+        cat: (document.getElementById('editPostCat')?.value || '玩机教程').trim(),
+        date: (document.getElementById('editPostDate')?.value || new Date().toISOString().slice(0, 10)).trim(),
+        imgUrl: (document.getElementById('editPostImg')?.value || '').trim(),
+        desc: (document.getElementById('editPostDesc')?.value || '').trim(),
+        content: document.getElementById('editPostContent')?.value || '',
+        panLinks: parseLinksTextarea(document.getElementById('editPostLinks')?.value || ''),
+        password: adminPasswordCache
+      };
+
+      const isEdit = Boolean(rawId);
+      const endpoint = isEdit ? `/api/posts/${encodeURIComponent(rawId)}` : '/api/posts';
+      const method = isEdit ? 'PUT' : 'POST';
+
+      try {
+        let res = await fetch(endpoint, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok && isEdit) {
+          res = await fetch('/api/posts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.error || '文章保存失败（请检查后端 /api/posts 写接口）');
+          return;
+        }
+        closePostEditorModal();
+        showToast(isEdit ? '文章已更新' : '新文章已发布');
+        await loadPosts();
+      } catch (e) {
+        showToast('保存文章时出错');
+      }
+    }
+
+    async function deletePostItem(postId) {
+      if (!isAdminUnlocked()) {
+        showToast('请先解锁管理员后台');
+        return;
+      }
+      if (!window.confirm('确定要删除这篇文章吗？')) return;
+      try {
+        const res = await fetch(`/api/posts/${encodeURIComponent(postId)}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: postId, password: adminPasswordCache })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.error || '删除失败（请检查后端 /api/posts 删除接口）');
+          return;
+        }
+        showToast('文章已删除');
+        await loadPosts();
+      } catch (e) {
+        showToast('删除文章时出错');
+      }
+    }
 
     /* ================= 👤 用户注册 / 登录 / 注销 / 找回密码 ================= */
     function openAuthModal(tab = 'login') {
@@ -2091,6 +2296,7 @@
     async function renderPosts() {
       const listEl = document.getElementById('postsList');
       const kw = (document.getElementById('postSearchInput')?.value || '').trim().toLowerCase();
+      const showAdminControls = isAdminUnlocked();
 
       const filtered = allPosts.filter(p => {
         if (!p || !p.title) return false;
@@ -2135,6 +2341,13 @@
             })
           : `<div class="feed-thumb-placeholder">📄</div>`;
 
+        const adminBtns = showAdminControls
+          ? `
+            <button type="button" class="post-edit-btn" onclick="openPostEditorModal(${Number(p.id)})">编辑</button>
+            <button type="button" class="post-del-btn" onclick="deletePostItem(${Number(p.id)})">删除</button>
+          `
+          : '';
+
         return `
           <article class="feed-card">
             <div class="feed-thumb-box" onclick="openArticleModal(${Number(p.id)})">
@@ -2154,7 +2367,10 @@
                   <span>💬 ${viewsCount}</span>
                   ${links.length ? `<span>📦 ${links.length}</span>` : ''}
                 </div>
-                <button type="button" class="read-link-btn" onclick="openArticleModal(${Number(p.id)})">${currentLang === 'en' ? 'Details →' : '查看详情 →'}</button>
+                <div class="feed-meta-right">
+                  ${adminBtns}
+                  <button type="button" class="read-link-btn" onclick="openArticleModal(${Number(p.id)})">${currentLang === 'en' ? 'Details →' : '查看详情 →'}</button>
+                </div>
               </div>
             </div>
           </article>
