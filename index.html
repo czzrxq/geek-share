@@ -147,16 +147,18 @@
       font-size: 12px;
       line-height: 1;
       color: var(--text-muted);
-      transition: transform 0.2s ease, color 0.18s ease;
+      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), color 0.18s ease;
     }
 
     .nav-item:hover .nav-link,
+    .nav-item.open .nav-link,
     .nav-link:hover {
       color: #1d9bf0;
       background: transparent;
     }
 
-    .nav-item:hover .nav-caret {
+    .nav-item:hover .nav-caret,
+    .nav-item.open .nav-caret {
       color: #1d9bf0;
       transform: rotate(180deg);
     }
@@ -170,20 +172,21 @@
       color: #1d9bf0;
     }
 
-    /* 居中悬浮气泡下拉菜单 + 顶部小三角指示箭头 */
+    /* 手风琴展开 + 居中悬浮气泡下拉菜单 */
     .nav-dropdown {
       display: none;
       position: absolute;
       top: calc(100% + 10px);
       left: 50%;
       transform: translateX(-50%);
-      min-width: 156px;
+      min-width: 164px;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-radius: 12px;
       padding: 8px;
       box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
       z-index: 220;
+      overflow: visible;
     }
 
     .nav-dropdown::before {
@@ -210,27 +213,38 @@
     }
 
     .nav-item:hover .nav-dropdown,
-    .nav-item:focus-within .nav-dropdown {
+    .nav-item.open .nav-dropdown {
       display: block;
-      animation: dropdownFadeIn 0.16s ease-out;
+      animation: accordionExpand 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    @keyframes dropdownFadeIn {
+    @keyframes accordionExpand {
       from {
         opacity: 0;
-        transform: translate(-50%, 4px);
+        transform: translate(-50%, -6px) scaleY(0.92);
+        transform-origin: top center;
       }
       to {
         opacity: 1;
-        transform: translate(-50%, 0);
+        transform: translate(-50%, 0) scaleY(1);
+        transform-origin: top center;
       }
+    }
+
+    .nav-accordion-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
     .nav-dropdown a,
     .nav-dropdown button {
       position: relative;
       z-index: 1;
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       width: 100%;
       text-align: center;
       padding: 10px 14px;
@@ -246,9 +260,12 @@
     }
 
     .nav-dropdown a:hover,
-    .nav-dropdown button:hover {
+    .nav-dropdown button:hover,
+    .nav-dropdown a.active-sub,
+    .nav-dropdown button.active-sub {
       background: var(--bg-subtle);
       color: #1d9bf0;
+      font-weight: 600;
     }
 
     .header-right {
@@ -966,9 +983,9 @@
       .feed-thumb-box { width: 100%; min-width: 0; height: 170px; }
       .nav-dropdown { left: 0; transform: none; }
       .nav-dropdown::after { left: 28px; transform: rotate(45deg); }
-      @keyframes dropdownFadeIn {
-        from { opacity: 0; transform: translateY(4px); }
-        to { opacity: 1; transform: translateY(0); }
+      @keyframes accordionExpand {
+        from { opacity: 0; transform: translateY(-6px) scaleY(0.92); transform-origin: top left; }
+        to { opacity: 1; transform: translateY(0) scaleY(1); transform-origin: top left; }
       }
     }
   </style>
@@ -1350,6 +1367,7 @@
     let currentLang = localStorage.getItem('rjct_lang') === 'en' ? 'en' : 'zh';
     let currentCat = '全部推荐';
     let currentTag = '';
+    let openMenuId = '';
     let allPosts = [];
     let navMenusState = JSON.parse(JSON.stringify(DEFAULT_NAV_MENUS));
     let adminPasswordCache = sessionStorage.getItem('rjct_admin_pwd') || '';
@@ -1485,40 +1503,46 @@
       renderPosts();
     }
 
-    /* ================= 🧭 顶部导航与下拉菜单（渲染 + 后台自定义编辑） ================= */
+    /* ================= 🧭 手风琴式顶部导航与下拉菜单 ================= */
     async function renderTopNavMenus() {
       const navEl = document.getElementById('topNavMenu');
       if (!navEl) return;
 
       const homeLabel = currentLang === 'en' ? 'Home' : '首页';
-      const homeActive = currentCat === '全部推荐' ? 'active' : '';
+      const homeActive = currentCat === '全部推荐' && !openMenuId ? 'active' : '';
+      const activeKw = (document.getElementById('postSearchInput')?.value || '').trim();
 
-      const renderedItems = await Promise.all((navMenusState || []).map(async (menu) => {
+      const renderedItems = await Promise.all((navMenusState || []).map(async (menu, idx) => {
+        const menuKey = String(menu.id || `menu-${idx}`);
         const mainLabel = currentLang === 'en' ? await translateDynamicText(menu.label, 'en') : menu.label;
         const children = Array.isArray(menu.children) ? menu.children : [];
         const hasChildren = children.length > 0;
-        const isActive = menu.cat && currentCat === menu.cat ? 'active' : '';
+        const isOpen = hasChildren && openMenuId === menuKey;
+        const isActive = (menu.cat && currentCat === menu.cat) || isOpen ? 'active' : '';
         const caretHtml = hasChildren ? `<span class="nav-caret">⌄</span>` : '';
 
-        const mainTrigger = menu.url && !menu.cat
-          ? `<a class="nav-link ${isActive}" href="${escHtml(menu.url)}">${escHtml(mainLabel)}${caretHtml}</a>`
-          : `<button type="button" class="nav-link ${isActive}" onclick="handleTopMenuClick('${escHtml(menu.cat || menu.label)}', '${escHtml(menu.url || '')}')">${escHtml(mainLabel)}${caretHtml}</button>`;
+        const mainTrigger = hasChildren
+          ? `<button type="button" class="nav-link ${isActive}" aria-expanded="${isOpen}" onclick="toggleAccordionMenu(event, '${escHtml(menuKey)}', '${escHtml(menu.cat || '')}')">${escHtml(mainLabel)}${caretHtml}</button>`
+          : (menu.url
+              ? `<a class="nav-link ${isActive}" href="${escHtml(menu.url)}">${escHtml(mainLabel)}</a>`
+              : `<button type="button" class="nav-link ${isActive}" onclick="handleTopMenuClick('${escHtml(menu.cat || menu.label)}', '${escHtml(menu.url || '')}')">${escHtml(mainLabel)}</button>`);
 
         let dropHtml = '';
         if (hasChildren) {
           const subRows = await Promise.all(children.map(async (sub) => {
             const subLabel = currentLang === 'en' ? await translateDynamicText(sub.label, 'en') : sub.label;
-            if (sub.url) {
-              return `<a href="${escHtml(sub.url)}">${escHtml(subLabel)}</a>`;
-            }
             const kw = sub.keyword || sub.label;
+            const isSubActive = !sub.url && activeKw && activeKw === kw ? 'active-sub' : '';
+            if (sub.url) {
+              return `<a class="${isSubActive}" href="${escHtml(sub.url)}" onclick="openMenuId = '';">${escHtml(subLabel)}</a>`;
+            }
             const cat = menu.cat || '全部推荐';
-            return `<button type="button" onclick="selectCategoryAndKeyword('${escHtml(cat)}', '${escHtml(kw)}')">${escHtml(subLabel)}</button>`;
+            return `<button type="button" class="${isSubActive}" onclick="selectCategoryAndKeyword('${escHtml(cat)}', '${escHtml(kw)}')">${escHtml(subLabel)}</button>`;
           }));
-          dropHtml = `<div class="nav-dropdown">${subRows.join('')}</div>`;
+          dropHtml = `<div class="nav-dropdown"><div class="nav-accordion-group">${subRows.join('')}</div></div>`;
         }
 
-        return `<div class="nav-item">${mainTrigger}${dropHtml}</div>`;
+        return `<div class="nav-item ${isOpen ? 'open' : ''}">${mainTrigger}${dropHtml}</div>`;
       }));
 
       navEl.innerHTML = `
@@ -1529,7 +1553,27 @@
       `;
     }
 
+    function toggleAccordionMenu(event, menuKey, cat) {
+      if (event) event.stopPropagation();
+      openMenuId = openMenuId === menuKey ? '' : menuKey;
+      if (cat && openMenuId) {
+        currentCat = cat;
+        currentTag = '';
+        renderPosts();
+      }
+      renderTopNavMenus();
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!openMenuId) return;
+      if (!e.target.closest('#topNavMenu')) {
+        openMenuId = '';
+        renderTopNavMenus();
+      }
+    });
+
     function handleTopMenuClick(cat, url) {
+      openMenuId = '';
       if (cat) selectCategory(cat);
       if (url) window.location.href = url;
     }
@@ -1982,6 +2026,7 @@
       if (e) e.preventDefault();
       currentCat = '全部推荐';
       currentTag = '';
+      openMenuId = '';
       const input = document.getElementById('postSearchInput');
       if (input) input.value = '';
       renderTopNavMenus();
@@ -1992,6 +2037,7 @@
     function selectCategory(cat) {
       currentCat = cat;
       currentTag = '';
+      openMenuId = '';
       const input = document.getElementById('postSearchInput');
       if (input) input.value = '';
       renderTopNavMenus();
@@ -2002,6 +2048,7 @@
     function selectCategoryAndKeyword(cat, kw) {
       currentCat = cat || '全部推荐';
       currentTag = '';
+      openMenuId = '';
       const input = document.getElementById('postSearchInput');
       if (input) input.value = kw || '';
       renderTopNavMenus();
