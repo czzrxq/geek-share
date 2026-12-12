@@ -171,7 +171,6 @@
       color: #1d9bf0;
     }
 
-    /* 方案 A：手风琴向下展开条（在导航栏下方展开，向下推开主体内容） */
     .nav-accordion-drawer {
       display: none;
       width: 100%;
@@ -317,7 +316,6 @@
       cursor: pointer;
     }
 
-    /* 后台管理面板（仅 #admin 且解锁后显示） */
     .admin-panel {
       max-width: 1180px;
       margin: 18px auto 0;
@@ -427,6 +425,11 @@
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .btn-secondary {
@@ -1009,7 +1012,6 @@
     <div class="nav-accordion-drawer" id="navAccordionDrawer"></div>
   </header>
 
-  <!-- 仅在 https://rjct.top/#admin 出现的管理后台 -->
   <section class="admin-panel" id="adminPanel">
     <div class="admin-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
@@ -1018,8 +1020,8 @@
       </div>
 
       <div id="adminUnlockBox" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <input type="password" id="adminPasswordInput" placeholder="请输入管理员密码（ADMIN_PASSWORD）" style="max-width:280px;padding:9px 12px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-subtle);color:var(--text-primary);" />
-        <button type="button" class="btn-primary" onclick="unlockAdminPanel()">解锁后台</button>
+        <input type="password" id="adminPasswordInput" placeholder="请输入管理员密码（ADMIN_PASSWORD）" onkeydown="if(event.key==='Enter'){event.preventDefault();unlockAdminPanel();}" style="max-width:280px;padding:9px 12px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-subtle);color:var(--text-primary);" />
+        <button type="button" class="btn-primary" id="unlockAdminBtn" onclick="unlockAdminPanel()">解锁后台</button>
       </div>
 
       <div id="adminEditorBody" style="display:none;">
@@ -1032,10 +1034,10 @@
           <div class="field-group">
             <label>页面字体</label>
             <select id="cfgFontFamily">
-              <option value='system'>系统默认无衬线（推荐）</option>
-              <option value='serif'>优雅衬线体（Georgia / 宋体）</option>
-              <option value='mono'>等宽代码体（JetBrains Mono / Consolas）</option>
-              <option value='rounded'>圆润现代体（PingFang SC / 微软雅黑）</option>
+              <option value="system">系统默认无衬线（推荐）</option>
+              <option value="serif">优雅衬线体（Georgia / 宋体）</option>
+              <option value="mono">等宽代码体（JetBrains Mono / Consolas）</option>
+              <option value="rounded">圆润现代体（PingFang SC / 微软雅黑）</option>
             </select>
           </div>
 
@@ -1072,7 +1074,6 @@
           </div>
         </div>
 
-        <!-- 顶部导航栏与手风琴子菜单自定义编辑器 -->
         <div class="nav-editor-section">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
             <div>
@@ -1165,7 +1166,6 @@
     </aside>
   </main>
 
-  <!-- 文章详情弹窗 -->
   <div class="modal-mask" id="articleModal" onclick="if(event.target===this) closeArticleModal()">
     <div class="modal-card">
       <div class="modal-head">
@@ -1179,7 +1179,6 @@
     </div>
   </div>
 
-  <!-- 文章新增 / 编辑弹窗（#admin 解锁后使用） -->
   <div class="modal-mask" id="postEditorModal" onclick="if(event.target===this) closePostEditorModal()">
     <div class="modal-card">
       <div class="modal-head">
@@ -1226,7 +1225,6 @@
     </div>
   </div>
 
-  <!-- 用户注册 / 登录 / 找回密码弹窗 -->
   <div class="modal-mask" id="authModal" onclick="if(event.target===this) closeAuthModal()">
     <div class="modal-card auth-card">
       <div class="modal-head">
@@ -1491,7 +1489,6 @@
       return `<img src="${escHtml(clean)}" alt="${escHtml(alt)}" style="${styles}" loading="lazy" />`;
     }
 
-    /* ================= 🌐 中英互译（含管理员动态内容与导航菜单翻译） ================= */
     async function translateDynamicText(text, targetLang) {
       const raw = String(text || '').trim();
       if (!raw || targetLang === 'zh') return raw;
@@ -1551,7 +1548,6 @@
       renderPosts();
     }
 
-    /* ================= 🧭 方案 A：手风琴向下展开导航 ================= */
     async function renderTopNavMenus() {
       const navEl = document.getElementById('topNavMenu');
       const drawerEl = document.getElementById('navAccordionDrawer');
@@ -1717,7 +1713,6 @@
       renderTopNavMenus();
     }
 
-    /* ================= 🎨 外观配置、Logo 本地音视频 & #admin 后台 ================= */
     function applySiteAppearance(cfg) {
       const data = cfg && typeof cfg === 'object' ? cfg : {};
       const fontCss = FONT_MAP[data.fontKey] || FONT_MAP.system;
@@ -1842,16 +1837,27 @@
     }
 
     async function unlockAdminPanel() {
-      const pwd = (document.getElementById('adminPasswordInput')?.value || '').trim();
+      const inputEl = document.getElementById('adminPasswordInput');
+      const btnEl = document.getElementById('unlockAdminBtn');
+      const pwd = (inputEl?.value || '').trim();
+
       if (!pwd) {
         showToast('请输入管理员密码');
+        inputEl?.focus();
         return;
       }
+
+      const originalText = btnEl ? btnEl.textContent : '解锁后台';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = '正在解锁...';
+      }
+
       try {
         const res = await fetch('/api/config', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password: pwd, config: window.__latestConfig || {} })
+          body: JSON.stringify({ password: pwd, action: 'verify' })
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
@@ -1866,7 +1872,12 @@
         renderPosts();
         showToast('已解锁 #admin 后台，文章编辑按钮已显示');
       } catch (e) {
-        showToast('验证请求失败');
+        showToast('验证请求失败，请稍后重试');
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = originalText;
+        }
       }
     }
 
@@ -1926,7 +1937,6 @@
 
     window.addEventListener('hashchange', syncAdminHashVisibility);
 
-    /* ================= ✍️ 文章新增 / 编辑 / 删除 ================= */
     function openPostEditorModal(postId = null) {
       if (!isAdminUnlocked()) {
         showToast('请先在 #admin 面板解锁管理员密码');
@@ -2048,7 +2058,6 @@
       }
     }
 
-    /* ================= 👤 用户注册 / 登录 / 注销 / 找回密码 ================= */
     function openAuthModal(tab = 'login') {
       switchAuthTab(tab);
       document.getElementById('authModal').classList.add('show');
@@ -2186,7 +2195,6 @@
       showToast('密码已重置，请登录');
     }
 
-    /* ================= 📰 文章、公告与标签展示 ================= */
     function applyTheme(isDark) {
       document.body.classList.toggle('dark', isDark);
       const btn = document.getElementById('themeBtn');
