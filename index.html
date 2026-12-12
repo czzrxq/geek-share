@@ -116,64 +116,139 @@
     .nav-menu {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       flex: 1;
       flex-wrap: wrap;
     }
 
-    .nav-item { position: relative; flex-shrink: 0; }
+    .nav-item {
+      position: relative;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+    }
 
     .nav-link {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 8px 12px;
-      font-size: 14.5px;
+      padding: 10px 14px;
+      font-size: 15px;
       font-weight: 500;
-      color: var(--text-secondary);
+      color: var(--text-primary);
       background: transparent;
       border: none;
       border-radius: 8px;
       cursor: pointer;
+      transition: color 0.18s ease, background 0.18s ease;
     }
 
-    .nav-link:hover { color: var(--accent); background: var(--bg-subtle); }
-    .nav-link.active { color: var(--accent); font-weight: 700; }
+    .nav-caret {
+      font-size: 12px;
+      line-height: 1;
+      color: var(--text-muted);
+      transition: transform 0.2s ease, color 0.18s ease;
+    }
 
+    .nav-item:hover .nav-link,
+    .nav-link:hover {
+      color: #1d9bf0;
+      background: transparent;
+    }
+
+    .nav-item:hover .nav-caret {
+      color: #1d9bf0;
+      transform: rotate(180deg);
+    }
+
+    .nav-link.active {
+      color: #1d9bf0;
+      font-weight: 600;
+    }
+
+    .nav-link.active .nav-caret {
+      color: #1d9bf0;
+    }
+
+    /* 居中悬浮气泡下拉菜单 + 顶部小三角指示箭头 */
     .nav-dropdown {
       display: none;
       position: absolute;
-      top: 100%;
-      left: 0;
-      min-width: 160px;
+      top: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 156px;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 6px;
-      box-shadow: var(--shadow-hover);
-      z-index: 200;
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+      z-index: 220;
     }
 
-    .nav-item:hover .nav-dropdown { display: block; }
+    .nav-dropdown::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 0;
+      right: 0;
+      height: 12px;
+      background: transparent;
+    }
+
+    .nav-dropdown::after {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 12px;
+      height: 12px;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-color);
+      border-top: 1px solid var(--border-color);
+    }
+
+    .nav-item:hover .nav-dropdown,
+    .nav-item:focus-within .nav-dropdown {
+      display: block;
+      animation: dropdownFadeIn 0.16s ease-out;
+    }
+
+    @keyframes dropdownFadeIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 4px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
 
     .nav-dropdown a,
     .nav-dropdown button {
+      position: relative;
+      z-index: 1;
       display: block;
       width: 100%;
-      text-align: left;
-      padding: 8px 12px;
-      font-size: 13.5px;
-      color: var(--text-secondary);
+      text-align: center;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
       background: transparent;
       border: none;
-      border-radius: 7px;
+      border-radius: 8px;
       cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease;
     }
 
     .nav-dropdown a:hover,
     .nav-dropdown button:hover {
       background: var(--bg-subtle);
-      color: var(--accent);
+      color: #1d9bf0;
     }
 
     .header-right {
@@ -889,6 +964,12 @@
       .quick-strip { grid-template-columns: 1fr; }
       .feed-card { flex-direction: column; align-items: stretch; gap: 14px; }
       .feed-thumb-box { width: 100%; min-width: 0; height: 170px; }
+      .nav-dropdown { left: 0; transform: none; }
+      .nav-dropdown::after { left: 28px; transform: rotate(45deg); }
+      @keyframes dropdownFadeIn {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
     }
   </style>
 </head>
@@ -1417,10 +1498,11 @@
         const children = Array.isArray(menu.children) ? menu.children : [];
         const hasChildren = children.length > 0;
         const isActive = menu.cat && currentCat === menu.cat ? 'active' : '';
+        const caretHtml = hasChildren ? `<span class="nav-caret">⌄</span>` : '';
 
         const mainTrigger = menu.url && !menu.cat
-          ? `<a class="nav-link ${isActive}" href="${escHtml(menu.url)}">${escHtml(mainLabel)}${hasChildren ? ' ▾' : ''}</a>`
-          : `<button type="button" class="nav-link ${isActive}" onclick="handleTopMenuClick('${escHtml(menu.cat || menu.label)}', '${escHtml(menu.url || '')}')">${escHtml(mainLabel)}${hasChildren ? ' ▾' : ''}</button>`;
+          ? `<a class="nav-link ${isActive}" href="${escHtml(menu.url)}">${escHtml(mainLabel)}${caretHtml}</a>`
+          : `<button type="button" class="nav-link ${isActive}" onclick="handleTopMenuClick('${escHtml(menu.cat || menu.label)}', '${escHtml(menu.url || '')}')">${escHtml(mainLabel)}${caretHtml}</button>`;
 
         let dropHtml = '';
         if (hasChildren) {
